@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PLATFORM_AUDITS } from '../../data/platformAudits';
+
+const pageTitle = '8 Email Platform Pricing Audits (2026 Rates) | MailTierLab';
+const pageDesc =
+  'Forensic 2026 pricing audits for beehiiv, Kit, Mailchimp, Klaviyo, MailerLite, Brevo, Substack, and Ghost from 500 to 250k subscribers with trap ratings.';
+const canonical = 'https://mailtierlab.com/platforms/';
+
+const hubFaqs = [
+  {
+    q: 'Which email platforms have the lowest billing-trap risk in 2026?',
+    a: 'beehiiv, MailerLite, Kit, and Ghost(Pro) earn a Low trap rating because they bill exclusively on active deduplicated subscribers, never charge for unsubscribed records, and include unlimited monthly sends on paid plans.',
+  },
+  {
+    q: 'Which email platforms carry Severe or High hidden billing risk?',
+    a: 'Mailchimp (Severe: 18% unsubscribed contact bloat + duplicate audience billing + 12x send caps + 100k Premium cliff), Substack (Severe: permanent uncapped 10% gross revenue fee on paid newsletters), and Klaviyo (High: mandatory active-profile auto-upgrades + 10x send caps).',
+  },
+  {
+    q: 'How often does MailTierLab verify published ESP rate cards?',
+    a: 'Every platform pricing table in our 500-to-250,000 subscriber database is audited quarterly directly against live public pricing calculators, billing FAQ terms, and real Stripe/overage invoices.',
+  },
+  {
+    q: 'Which single platform gives the highest free subscriber ceiling in 2026?',
+    a: 'Substack is $0/mo for unlimited free subscribers (if unpaid), Kit Newsletter covers up to 10,000 free subscribers (with 1 basic automation), Brevo stores up to 100,000 contacts free (300 emails/day cap), and beehiiv Launch covers 2,500 free subscribers.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mailtierlab.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Platform Audits', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 Email Platform Pricing Audits (8 ESPs)',
+    url: canonical,
+    numberOfItems: PLATFORM_AUDITS.length,
+    itemListElement: PLATFORM_AUDITS.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: `${p.name} 2026 Pricing Audit`,
+      url: `https://mailtierlab.com/platforms/${p.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: hubFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} canonical={canonical} jsonLd={jsonLd}>
+  <article class="obs-shell">
+    <nav aria-label="Breadcrumb" class="obs-crumb">
+      <a href="/">Calculator</a>
+      <span>/</span>
+      <span aria-current="page">Platform Audits</span>
+    </nav>
+
+    <header class="obs-hero">
+      <p class="obs-kicker">Q4 2026 Forensic ESP Directory · 8 Platforms · 500 to 250,000 Tiers</p>
+      <h1>2026 Email Platform Pricing Audits (8 Major ESPs)</h1>
+      <p class="obs-lead">
+        Verified across 500 to 250,000 subscribers for beehiiv, Kit, Mailchimp, Klaviyo, MailerLite, Brevo, Substack, and Ghost(Pro): inspect every published bracket, free-tier ceiling, annual prepay discount, paid-subscription cut, and hidden overage mechanism before committing your domain reputation.
+      </p>
+      <div class="obs-cta-row">
+        <a href="/?subs=10000" class="obs-btn-primary">Open Live 8-ESP Calculator →</a>
+        <a href="/compare/" class="obs-btn-ghost">Head-to-Head Matchups</a>
+        <a href="/tiers/" class="obs-btn-ghost">Compare By List Size</a>
+      </div>
+    </header>
+
+    <section class="obs-panel">
+      <h2>Master 8-Platform Billing Rules & Trap Severity Matrix (2026)</h2>
+      <div class="table-wrap">
+        <table class="obs-table">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Billing Unit</th>
+              <th>Free Ceiling</th>
+              <th>Annual Discount</th>
+              <th>Paid Sub Cut</th>
+              <th>Trap Risk</th>
+              <th>Audit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PLATFORM_AUDITS.map((p) => (
+              <tr>
+                <td class="strong"><a href={`/platforms/${p.slug}/`}>{p.name}</a></td>
+                <td>{p.billingUnit}</td>
+                <td>{p.freeTierCeiling}</td>
+                <td class="mono">{p.annualDiscountLabel}</td>
+                <td class="mono">{p.paidSubCut}</td>
+                <td>
+                  <span class={`risk-pill risk-${p.trapSeverity.toLowerCase()}`}>{p.trapSeverity}</span>
+                </td>
+                <td><a class="obs-inline-link" href={`/platforms/${p.slug}/`}>Full Audit →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="obs-grid">
+      {PLATFORM_AUDITS.map((p) => (
+        <div class="obs-card">
+          <div>
+            <div class="obs-card-top">
+              <span class="mono muted">{p.category}</span>
+              <span class={`risk-pill risk-${p.trapSeverity.toLowerCase()}`}>{p.trapSeverity} Risk</span>
+            </div>
+            <h3><a href={`/platforms/${p.slug}/`}>{p.name} Pricing Audit</a></h3>
+            <p class="obs-muted">{p.firstThreeLinesProof.slice(0, 185)}...</p>
+          </div>
+          <div class="obs-card-links">
+            <a href={`/platforms/${p.slug}/`} class="obs-inline-link">Read 500–250k Audit →</a>
+            <a href={`/api/go?p=${p.slug}`} rel="sponsored nofollow noopener" target="_blank" class="obs-inline-muted">
+              Official Pricing ↗
+            </a>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="obs-panel">
+      <h2>How MailTierLab Grades Platform Billing Risk</h2>
+      <pre class="formula-block"><code>Trap_Severity Rules (2026 Audit Standard):
+- LOW:      Active-only deduplicated billing + unlimited sends + 0%–0.6% payment spread
+            (beehiiv, MailerLite, Kit, Ghost)
+- MODERATE: Fair storage, but high-frequency cadence (8x–20x/mo) flips pricing sharply
+            (Brevo volume tiers + Starter $12/mo branding add-on)
+- HIGH:     Mandatory auto-upgrades on non-opted-in store profiles + strict 10x send caps
+            (Klaviyo Active Profiles)
+- SEVERE:   Bills unsubscribed/duplicate contacts (+18% avg) OR takes uncapped 10% gross cut
+            (Mailchimp Standard/Premium, Substack paid tiers)</code></pre>
+      <ul class="obs-list">
+        <li><strong>Best Unlimited-Send Value (1k–25k):</strong> <a href="/platforms/mailerlite/" class="obs-inline-link">MailerLite</a> ($13.50–$134/mo annual).</li>
+        <li><strong>Best Monetized & High-Scale Unlimited (50k–100k):</strong> <a href="/platforms/beehiiv/" class="obs-inline-link">beehiiv</a> ($244–$385/mo annual, 0% cut).</li>
+        <li><strong>Best Weekly Low-Cadence Volume Bargain:</strong> <a href="/platforms/brevo/" class="obs-inline-link">Brevo</a> ($16–$314/mo annual, unlimited contacts).</li>
+      </ul>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Who Should Skip All 8 Standard Marketing ESPs</h2>
+      <ul class="obs-list">
+        <li><strong>Skip marketing ESPs for app transactional notifications:</strong> Use Amazon SES ($0.10/1k), Postmark, or Resend instead of paying monthly subscriber brackets.</li>
+        <li><strong>Skip self-serve tiers above 250,000 subscribers without RFP negotiation:</strong> At 250k–1M active readers, negotiate custom Enterprise CPM contracts or deploy self-hosted Listmonk/Ghost on Amazon SES.</li>
+        <li><strong>Skip any ESP migration right before a major launch week:</strong> Domain warmup requires 14 days of engaged-segment sending; never switch 48 hours before BFCM or a product launch.</li>
+      </ul>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Platform Audit FAQs</h2>
+      <div class="obs-faq-list">
+        {hubFaqs.map((f) => (
+          <details class="obs-faq" open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .obs-shell { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; color: var(--text-primary, #f7f8f8); overflow-x: clip; }
+  .obs-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-muted, #8a8f98); margin-bottom: 18px; }
+  .obs-crumb a { color: var(--text-secondary, #b8bdc7); text-decoration: none; }
+  .obs-hero { margin-bottom: 26px; }
+  .obs-kicker { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-bright, #818cf8); margin-bottom: 10px; }
+  h1 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 14px; }
+  h2 { font-size: 1.2rem; font-weight: 650; margin-bottom: 12px; }
+  h3 { font-size: 1.02rem; font-weight: 600; margin: 10px 0 8px; }
+  h3 a { color: var(--text-primary, #f7f8f8); text-decoration: none; }
+  .obs-lead, .obs-muted { font-size: 14px; line-height: 1.65; color: var(--text-secondary, #b8bdc7); }
+  .obs-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .obs-btn-primary { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 8px; background: var(--accent, #5e6ad2); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.45)); }
+  .obs-btn-ghost { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 8px; background: var(--bg-elevated, rgba(255, 255, 255, 0.03)); color: var(--text-primary, #f7f8f8); font-size: 13px; font-weight: 500; text-decoration: none; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.1)); }
+  .obs-panel { background: var(--bg-panel, rgba(13, 15, 18, 0.86)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.085)); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .obs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .obs-card { background: var(--bg-elevated, rgba(255, 255, 255, 0.024)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.085)); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .obs-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; }
+  .obs-card-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); font-size: 13px; }
+  .risk-pill { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 600; text-transform: uppercase; }
+  .risk-low { background: var(--emerald-soft, rgba(110, 231, 183, 0.14)); color: var(--emerald, #6ee7b7); }
+  .risk-moderate { background: var(--accent-soft, rgba(129, 140, 248, 0.16)); color: var(--accent-bright, #818cf8); }
+  .risk-high { background: var(--amber-soft, rgba(229, 169, 76, 0.16)); color: var(--amber, #e5a94c); }
+  .risk-severe { background: var(--danger-soft, rgba(248, 113, 113, 0.16)); color: var(--danger, #fca5a5); }
+  .obs-inline-link { color: var(--accent-bright, #818cf8); font-weight: 600; text-decoration: none; }
+  .obs-inline-link:hover { text-decoration: underline; }
+  .obs-inline-muted { color: var(--text-muted, #8a8f98); text-decoration: none; font-size: 12.5px; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); border-radius: 10px; }
+  .obs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 780px; }
+  .obs-table th, .obs-table td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); white-space: nowrap; }
+  .obs-table th { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted, #8a8f98); background: var(--bg-recess, rgba(255, 255, 255, 0.025)); }
+  .obs-table td a { color: var(--text-primary, #f7f8f8); text-decoration: none; }
+  .mono { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; }
+  .strong { font-weight: 600; }
+  .muted { color: var(--text-muted, #8a8f98); }
+  .formula-block { margin: 14px 0; padding: 14px 16px; border-radius: 10px; background: var(--bg-code, #0b0d12); border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.24)); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; line-height: 1.65; color: var(--ink-code, #d6dcff); overflow-x: auto; white-space: pre; }
+  .obs-list { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.6; color: var(--text-secondary, #b8bdc7); }
+  .obs-list strong { color: var(--text-primary, #f7f8f8); }
+  .obs-faq-list { display: flex; flex-direction: column; gap: 10px; }
+  .obs-faq { border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.075)); border-radius: 10px; padding: 14px 16px; background: var(--bg-elevated, rgba(255, 255, 255, 0.018)); }
+  .obs-faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .obs-faq p { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--text-secondary, #b8bdc7); }
+  @media (max-width: 640px) { .obs-shell { padding: 20px 14px 48px; } .obs-panel { padding: 16px; } }
+</style>

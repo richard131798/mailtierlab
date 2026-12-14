@@ -1,0 +1,1499 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { PLATFORMS, evaluateAllPlatforms } from '../data/platforms';
+import { SITE } from '../config/site';
+
+const defaultInput = { subs: 10000, billing: 'annual' as const, paidMrrUsd: 3000, bloatPct: 18 };
+const initialEvaluated = evaluateAllPlatforms(defaultInput);
+const benchmarkCols = [1000, 10000, 25000, 50000, 100000] as const;
+
+const faqs = [
+  {
+    q: 'Why does Mailchimp cost more than its published pricing table?',
+    a: 'Mailchimp bills total audience contacts including unsubscribed and non-subscribed records. At the 18% industry average unsubscribed rate, a 10,000-active-subscriber list becomes 11,800 billable contacts, triggering an automatic jump from the 10k tier ($135/mo) to the 15k tier ($215/mo)—an extra $960/yr before send-cap overage blocks.',
+  },
+  {
+    q: 'At what paid revenue does Substack 10% fee lose to beehiiv or Ghost(Pro)?',
+    a: 'At 10,000 total subscribers on annual billing, beehiiv Scale costs $85/mo and Ghost(Pro) costs $99/mo with a 0% platform cut. Substack 10% cut surpasses beehiiv at $850/mo paid MRR and surpasses Ghost(Pro) at $990/mo paid MRR. At $3,000/mo paid MRR, Substack costs $3,600/yr vs $1,020/yr on beehiiv—a $2,580/yr loss.',
+  },
+  {
+    q: 'Is Brevo really cheaper than MailerLite and beehiiv at 50,000 subscribers?',
+    a: 'Only for low-frequency senders (1 to 4 broadcasts per month). Brevo bills strictly by email send volume, so 50,000 contacts sent weekly (200k sends/mo) costs $170/mo annual. If you switch to a daily 5x/week newsletter (1,000,000 sends/mo), Brevo climbs to $656/mo annual—more than double beehiiv Scale ($240/mo annual, unlimited sends).',
+  },
+  {
+    q: 'Who should still pay the premium for Klaviyo in 2026?',
+    a: 'Only Shopify or WooCommerce ecommerce brands generating $50,000+/mo where SKU-level browse abandonment, predictive replenishment, and cart-recovery flows generate measurable attribution revenue. Editorial newsletters and B2B publishers overpay by $2,000 to $12,000/yr on Klaviyo.',
+  },
+  {
+    q: 'How are MailTierLab 2026 rates verified?',
+    a: 'Every bracket in this calculator is audited directly against each vendor published 2026 self-serve pricing page in USD, normalizing standard automation tiers (beehiiv Scale, Kit Creator, MailerLite Growing Business, Mailchimp Standard, Klaviyo Email, Brevo Starter/Business, Ghost Creator/Team, Substack 10%).',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'MailTierLab Live ESP Pricing Ladder',
+    url: `${SITE.url}/`,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description:
+      'Interactive 2026 email marketing and newsletter pricing calculator comparing beehiiv, Kit, MailerLite, Brevo, Ghost(Pro), Substack, Mailchimp, and Klaviyo from 500 to 250,000 subscribers.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+const serializedPlatforms = JSON.stringify(PLATFORMS);
+---
+
+<BaseLayout
+  title="MailTierLab — 2026 Email Marketing Pricing Calculator"
+  description="Compare 2026 ESP pricing across 8 platforms from 500 to 250k subscribers. Audit Substack 10% revenue cuts, Mailchimp 18% bloat, and 12-month cost curves."
+  jsonLd={jsonLd}
+>
+  <div class="shell">
+    <!-- Hero Telemetry Strip + First-3-Lines Worked Proof -->
+    <section class="hero-row" aria-label="ESP pricing summary" data-track-sec="hero">
+      <div class="hero-title-group">
+        <span class="hero-kicker">Q4 2026 Audited Rate Cards · 8 ESP &amp; Newsletter Platforms</span>
+        <h1 class="hero-h1">Live ESP Pricing Ladder &amp; Hidden Billing-Trap Audit</h1>
+        <p class="hero-desc">
+          <strong class="text-[var(--text-primary)]">Benchmark (10k active subs + 18% unsubscribed contacts + $3k/mo paid MRR, annual):</strong>
+          Substack takes <span class="mono text-[var(--amber)]">$300/mo ($3,600/yr)</span> and Mailchimp Standard hits <span class="mono text-[var(--amber)]">$215/mo ($2,580/yr)</span>, while beehiiv Scale stays <span class="mono text-[var(--emerald)]">$85/mo</span> and Brevo/MailerLite stay <span class="mono text-[var(--emerald)]">$44–$53/mo</span>—cutting spend up to <span class="mono text-[var(--emerald)]">$3,072/yr</span>.
+        </p>
+      </div>
+
+      <div class="savings-callout" id="savingsCallout">
+        <div class="savings-meta">
+          <div class="savings-label">
+            <span>Optimal Stack Advantage</span>
+            <button type="button" class="bench-btn" id="benchToggleBtn" title="Switch comparison baseline">vs. Mailchimp</button>
+          </div>
+          <div class="savings-value" id="heroSavingsVal">Save $2,052 / yr</div>
+        </div>
+        <div class="text-right">
+          <div class="savings-sub text-[var(--emerald)]" id="heroSavingsPct">80% lower</div>
+          <div class="mono text-[10px] text-[var(--text-muted)] mt-0.5" id="heroSavingsDetail">Brevo $528 vs $2,580</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- One-Click Scenario Presets -->
+    <div class="scenario-bar" id="scenarioBar" role="group" aria-label="Quick scenario presets">
+      <span class="scenario-bar-label">Presets</span>
+      <button type="button" class="scenario-chip active" data-scenario="creator">
+        <span>Creator Newsletter</span>
+        <span class="scenario-chip-meta">10k · $3k MRR · Weekly</span>
+      </button>
+      <button type="button" class="scenario-chip" data-scenario="daily">
+        <span>Daily Brief</span>
+        <span class="scenario-chip-meta">25k · $5k MRR · Daily 20×</span>
+      </button>
+      <button type="button" class="scenario-chip" data-scenario="scale">
+        <span>Scale Media</span>
+        <span class="scenario-chip-meta">50k · $10k MRR · 3×/wk</span>
+      </button>
+      <button type="button" class="scenario-chip" data-scenario="mailchimp">
+        <span>Mailchimp Bloat Check</span>
+        <span class="scenario-chip-meta">25k · $0 MRR</span>
+      </button>
+    </div>
+
+    <!-- Primary Precision Control Deck -->
+    <section class="glass-surface control-deck" aria-label="Simulation controls" data-immersive-stage="true" data-track-sec="tool-workbench">
+      <!-- 1. Subscriber Ladder -->
+      <div class="slider-block">
+        <div class="slider-header">
+          <label class="control-label" for="subSlider">Active Subscribers</label>
+          <div class="sub-readout-wrap">
+            <input type="text" inputmode="numeric" class="sub-input" id="subInput" name="subscribers" value="10,000" aria-label="Active subscribers" />
+            <span class="sub-unit">subs</span>
+          </div>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" id="subSlider" name="subscribers_slider" class="precision-slider" min="0" max="1000" value="482" aria-label="Active subscriber slider" />
+        </div>
+        <div class="preset-ticks" id="presetTicks">
+          <button type="button" class="preset-tick" data-subs="500">500</button>
+          <button type="button" class="preset-tick" data-subs="1000">1k</button>
+          <button type="button" class="preset-tick" data-subs="2500">2.5k</button>
+          <button type="button" class="preset-tick" data-subs="5000">5k</button>
+          <button type="button" class="preset-tick active" data-subs="10000">10k</button>
+          <button type="button" class="preset-tick" data-subs="25000">25k</button>
+          <button type="button" class="preset-tick" data-subs="50000">50k</button>
+          <button type="button" class="preset-tick" data-subs="100000">100k</button>
+          <button type="button" class="preset-tick" data-subs="250000">250k</button>
+        </div>
+      </div>
+
+      <!-- 2. Paid Newsletter MRR (Substack 10% & Kit 0.6% Exposure) -->
+      <div class="slider-block control-group !border-l-0 lg:!border-l">
+        <div class="slider-header">
+          <label class="control-label" for="mrrSlider">Paid Newsletter MRR</label>
+          <div class="sub-readout-wrap">
+            <input type="text" inputmode="numeric" class="sub-input" id="mrrInput" name="paid_mrr" value="$3,000" aria-label="Paid newsletter monthly revenue" />
+            <span class="sub-unit">/mo</span>
+          </div>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" id="mrrSlider" name="paid_mrr_slider" class="precision-slider" min="0" max="20000" step="250" value="3000" aria-label="Paid newsletter MRR slider" />
+        </div>
+        <div class="preset-ticks" id="mrrTicks">
+          <button type="button" class="preset-tick" data-mrr="0">$0</button>
+          <button type="button" class="preset-tick" data-mrr="1000">$1k</button>
+          <button type="button" class="preset-tick active" data-mrr="3000">$3k</button>
+          <button type="button" class="preset-tick" data-mrr="5000">$5k</button>
+          <button type="button" class="preset-tick" data-mrr="10000">$10k</button>
+          <button type="button" class="preset-tick" data-mrr="20000">$20k</button>
+        </div>
+      </div>
+
+      <!-- 3. Billing Cadence, Send Frequency & Mailchimp Unsubscribed Bloat -->
+      <div class="control-group">
+        <span class="control-label">Billing, Cadence &amp; Bloat</span>
+        <div class="segmented" role="group" aria-label="Billing cadence">
+          <button type="button" class="seg-btn" id="billMonthly" data-billing="monthly">Monthly</button>
+          <button type="button" class="seg-btn active" id="billAnnual" data-billing="annual">Annual <span class="discount-chip">Save</span></button>
+        </div>
+        <div class="freq-row">
+          <span class="control-label">Send Freq</span>
+          <div class="freq-segmented" id="freqGroup" role="group" aria-label="Monthly send frequency">
+            <button type="button" class="seg-btn active" data-freq="4">Weekly (4×)</button>
+            <button type="button" class="seg-btn" data-freq="12">3×/wk</button>
+            <button type="button" class="seg-btn" data-freq="20">Daily (20×)</button>
+          </div>
+        </div>
+        <button type="button" class="feature-pill active" id="bloatToggle" aria-pressed="true" title="Mailchimp bills unsubscribed contacts (18% industry avg)">
+          <span>18% Unsub Bloat</span>
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Telemetry Workspace -->
+    <section class="workspace-grid" aria-label="Live platform pricing telemetry" data-track-sec="pricing-slot">
+      <!-- Left: Sorted 8-Platform Cost Ladder -->
+      <div class="glass-surface ladder-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">8-Platform Live Cost Ladder</h2>
+            <span class="panel-count" id="visibleCount">8 / 8</span>
+            <button type="button" class="filter-chip" id="activeFilterChip" title="Clear platform filter">
+              <span id="activeFilterText">Filtered</span>
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="mini-tab active" data-sort="effective">True Cost</button>
+            <button type="button" class="mini-tab" data-sort="sticker">Sticker Only</button>
+          </div>
+        </div>
+
+        <div class="provider-list" id="providerList" role="list">
+          {initialEvaluated.map((item, idx) => (
+            <div class={`provider-row${idx === 0 ? ' is-best' : ''}${item.platform.id === 'beehiiv' ? ' selected' : ''}`} data-ssr-row={item.platform.id} role="listitem">
+              <div class="row-inner">
+                <div class="row-head">
+                  <span class="row-index">{String(idx + 1).padStart(2, '0')}</span>
+                  <span class="provider-dot" style={`background:${item.platform.color}`}></span>
+                  <div class="provider-title-block">
+                    <span class="provider-name">{item.platform.name}</span>
+                    <span class="plan-badge">{item.platform.planName}</span>
+                    {idx === 0 && <span class="best-pill">Lowest TCO</span>}
+                    {(item.bloatPenaltyMonthly + item.revCutMonthly) > 0 && (
+                      <span class="trap-pill">+${item.bloatPenaltyMonthly + item.revCutMonthly}/mo trap</span>
+                    )}
+                  </div>
+                </div>
+                <div class="row-cost">
+                  <div class="cost-main">${item.effectiveMonthly.toLocaleString('en-US')}<span class="cost-unit">/mo</span></div>
+                  <div class="cost-sub">
+                    <span>${item.annualTotal.toLocaleString('en-US')}/yr</span>
+                    <span class={`cost-delta${idx === 0 ? ' baseline' : ''}`}>
+                      {idx === 0 ? 'Lowest' : `+$${(item.effectiveMonthly - initialEvaluated[0].effectiveMonthly).toLocaleString('en-US')}/mo`}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Right: Forensic Inspector + 12-Month Cumulative Cost Curve SVG -->
+      <aside class="right-column">
+        <div class="glass-surface inspector-card" id="inspectorCard">
+          <div class="inspector-top">
+            <div>
+              <div class="inspector-kicker">Tier Breakdown</div>
+              <div class="inspector-title">
+                <span id="inspName">beehiiv</span>
+                <span class="plan-badge" id="inspPlan">Scale</span>
+              </div>
+            </div>
+            <div>
+              <div class="inspector-price" id="inspPrice">$85/mo</div>
+              <div class="inspector-price-sub" id="inspAnnual">$1,020 / yr</div>
+            </div>
+          </div>
+
+          <div class="ledger-lines">
+            <div class="ledger-row">
+              <span>Billable Contacts Modeled</span>
+              <strong id="inspContacts">10,000</strong>
+            </div>
+            <div class="ledger-row">
+              <span>Base Tier Sticker</span>
+              <strong id="inspBase">$85 / mo</strong>
+            </div>
+            <div class="ledger-row amber">
+              <span>Bloat / Revenue-Cut Tax</span>
+              <strong id="inspTrap">$0 / mo</strong>
+            </div>
+            <div class="ledger-row">
+              <span>Next Price Cliff</span>
+              <strong id="inspCliff">&gt;10,000 subs (+$78/mo)</strong>
+            </div>
+          </div>
+
+          <div class="trap-box clean" id="inspTrapBox">
+            <div class="trap-box-title">
+              <span id="inspTrapHeading">BILLING AUDIT</span>
+              <span id="inspTrapDelta">$0/yr extra tax</span>
+            </div>
+            <p class="trap-box-desc" id="inspTrapDesc"></p>
+          </div>
+
+          <div class="fit-grid">
+            <div class="fit-cell">
+              <span class="fit-label">Automations</span>
+              <span class="fit-val" id="fitAuto">Native</span>
+            </div>
+            <div class="fit-cell">
+              <span class="fit-label">Ad Network</span>
+              <span class="fit-val" id="fitAds">Native</span>
+            </div>
+            <div class="fit-cell">
+              <span class="fit-label">Paid Cut</span>
+              <span class="fit-val" id="fitPaid">0% fee</span>
+            </div>
+          </div>
+
+          <div class="text-[11.5px] leading-relaxed text-[var(--text-secondary)] border-t border-[var(--border-hairline)] pt-2.5">
+            <span class="mono text-[10px] uppercase tracking-wider text-[var(--amber)] block mb-1">Who Should Skip</span>
+            <span id="inspSkip"></span>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <a
+              id="inspCta"
+              href="/api/go?p=beehiiv"
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              data-go-slug="beehiiv"
+              class="obs-btn-primary flex-1 text-center"
+            >
+              Start on beehiiv (Save $1,560/yr) →
+            </a>
+            <a id="inspAuditLink" href="/platforms/beehiiv/" class="obs-btn-ghost">Full Audit</a>
+          </div>
+
+          <a
+            id="inspSwitchCta"
+            href="/api/go?p=beehiiv"
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="hidden items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--emerald-border)] bg-[var(--emerald-soft)] text-[11.5px] text-[var(--emerald)] hover:opacity-90 transition"
+          >
+            <span id="inspSwitchText">Switch to beehiiv &amp; save $2,580/yr</span>
+            <span class="mono font-semibold shrink-0">Switch →</span>
+          </a>
+        </div>
+
+        <!-- Live 12-Month Cumulative Cost Curve SVG (Top 4 Stacks) -->
+        <div class="glass-surface curve-card">
+          <div class="curve-head">
+            <span class="curve-title">12-Month Cumulative Cost Curve (Top 4 Stacks)</span>
+            <span class="curve-hint">Month 1 → Month 12</span>
+          </div>
+          <div class="curve-svg-wrap" id="curveWrap">
+            <svg class="curve-svg" id="curveSvg" viewBox="0 0 360 172" preserveAspectRatio="none" aria-label="12-month cumulative cost comparison chart"></svg>
+          </div>
+          <div class="curve-legend" id="curveLegend"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Action Bar: PNG Export, Markdown Table, Permalink, Embed -->
+    <section class="glass-surface action-bar embed-hide no-print" aria-label="Export and share tools">
+      <div class="action-bar-group">
+        <button type="button" id="btnExportPng" class="obs-btn-primary">
+          Download 1200×630 PNG Cost Card
+        </button>
+        <button type="button" id="btnCopyMd" class="obs-btn-ghost">
+          Copy Reddit/X Markdown Table
+        </button>
+        <button type="button" id="btnCopyUrl" class="obs-btn-ghost">
+          Copy Permalink URL
+        </button>
+      </div>
+      <div class="action-bar-group">
+        <span id="actionStatus" class="mono text-[11px] text-[var(--emerald)]" aria-live="polite"></span>
+        <a href="/embed/" class="obs-btn-ghost">Embed Studio ↗</a>
+      </div>
+    </section>
+
+    <!-- Sleek Single-Row Email Audit Capture -->
+    <section class="glass-surface p-4 embed-hide no-print" aria-label="Email cost audit">
+      <form id="draftEmailForm" class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <label for="draftEmailInput" class="block text-xs font-semibold text-[var(--text-primary)]">
+            Email Me This 12-Month ESP Cost Audit
+          </label>
+          <p class="text-[11.5px] text-[var(--text-muted)]">
+            One-time transactional permalink restoring your exact subscriber count, MRR, and bloat audit—zero newsletter signup.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+          <input
+            id="draftEmailInput"
+            name="email"
+            type="email"
+            required
+            placeholder="you@company.com"
+            class="flex-1 sm:w-56 h-9 px-3 rounded-lg bg-[var(--bg-recess)] border border-[var(--border-hairline)] text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-bright)]"
+          />
+          <button type="submit" id="draftEmailBtn" class="obs-btn-primary h-9 whitespace-nowrap">
+            Send Audit →
+          </button>
+        </div>
+      </form>
+      <p id="draftEmailMsg" class="hidden mt-2 mono text-[11px]" aria-live="polite"></p>
+    </section>
+
+    <!-- Bottom Precision KPI Strip -->
+    <section class="kpi-strip" aria-label="Key pricing telemetry">
+      <div class="glass-surface kpi-card">
+        <span class="kpi-label"><span>Lowest 12-Mo Stack</span><span class="mono">01</span></span>
+        <span class="kpi-val accent" id="kpiWinner">Brevo</span>
+        <span class="kpi-sub" id="kpiWinnerSub">$44/mo · $528/yr annual</span>
+      </div>
+      <div class="glass-surface kpi-card">
+        <span class="kpi-label"><span>Best Rate / 1k Subs</span><span class="mono">02</span></span>
+        <span class="kpi-val" id="kpiCpm">$4.40</span>
+        <span class="kpi-sub">per 1,000 active subscribers / mo</span>
+      </div>
+      <div class="glass-surface kpi-card">
+        <span class="kpi-label"><span>Annualized Savings</span><span class="mono">03</span></span>
+        <span class="kpi-val emerald" id="kpiSaveYr">$2,052 / yr</span>
+        <span class="kpi-sub" id="kpiSaveSub">vs. Mailchimp Standard + 18% bloat</span>
+      </div>
+      <div class="glass-surface kpi-card">
+        <span class="kpi-label"><span>Largest Hidden Tax</span><span class="mono">04</span></span>
+        <span class="kpi-val amber" id="kpiWorstTrap">Substack +$3,600/yr</span>
+        <span class="kpi-sub" id="kpiWorstTrapSub">10% paid MRR cut</span>
+      </div>
+    </section>
+
+    <!-- Static 2026 Quick Benchmark HTML Table (SEO & Crawler First-Class Table) -->
+    <section class="obs-card space-y-4 embed-hide" id="benchmark-table">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="mono text-[10.5px] uppercase tracking-wider text-[var(--accent-bright)]">Verified 2026 Rate Card Matrix</span>
+          <h2 class="text-lg font-semibold mt-0.5">2026 Quick Benchmark: Monthly Cost Across 5 List Sizes (Annual Billing, $0 Paid MRR)</h2>
+        </div>
+        <a href="/tiers/" class="obs-btn-ghost text-xs">Explore All Milestone Audits →</a>
+      </div>
+
+      <div class="obs-table-wrap">
+        <table class="obs-table">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Plan Audited</th>
+              <th>1,000 subs</th>
+              <th>10,000 subs</th>
+              <th>25,000 subs</th>
+              <th>50,000 subs</th>
+              <th>100,000 subs</th>
+              <th>Primary Billing Trap</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PLATFORMS.map((p) => {
+              const disc = p.annualDiscountPct > 0 ? 1 - p.annualDiscountPct / 100 : 1;
+              return (
+                <tr>
+                  <td class="font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                    <a href={`/platforms/${p.id}/`} class="hover:text-[var(--accent-bright)] transition">{p.name}</a>
+                  </td>
+                  <td class="mono text-xs text-[var(--text-muted)] whitespace-nowrap">{p.planName}</td>
+                  {benchmarkCols.map((m) => (
+                    <td class="mono text-[var(--text-primary)] whitespace-nowrap">
+                      ${Math.round(p.milestonePrices[m] * disc).toLocaleString('en-US')}/mo
+                    </td>
+                  ))}
+                  <td class="text-xs text-[var(--amber)]">{p.trapLabel}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="mono text-[11px] text-[var(--text-muted)] pt-1">
+        Verified Dec 2026 against published USD self-serve pricing · <a href="/contact/" class="text-[var(--accent-bright)] underline">Report a rate change</a>
+      </p>
+    </section>
+
+    <!-- Hard Verdict & Who Should Skip Redline -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 embed-hide">
+      <div class="obs-verdict-box space-y-2.5">
+        <div class="mono text-[11px] uppercase tracking-wider text-[var(--emerald)] font-semibold">
+          Quick Picks by Business Model (2026)
+        </div>
+        <ul class="space-y-2 text-[13px] list-disc pl-4">
+          <li><strong>Monetizing a newsletter via sponsors or paid tiers?</strong> Pick <strong>beehiiv Scale</strong> ($85/mo annual at 10k, 0% revenue cut). At $3,000/mo paid MRR it beats Substack by <strong>$2,580/yr</strong>.</li>
+          <li><strong>Need lowest flat unlimited-send bill for SaaS/B2B?</strong> Pick <strong>MailerLite Growing Business</strong> ($53/mo annual at 10k) and never pay for unsubscribed contacts.</li>
+          <li><strong>Sending 1–4 blasts/month to a huge dormant CRM?</strong> Pick <strong>Brevo</strong> ($44/mo annual at 10k weekly) to store unlimited contacts for $0.</li>
+          <li><strong>Running a $50k+/mo Shopify store?</strong> Pick <strong>Klaviyo</strong>; otherwise skip it completely.</li>
+        </ul>
+      </div>
+
+      <div class="obs-skip-box space-y-2.5">
+        <div class="obs-skip-title mono text-[11px] uppercase tracking-wider font-semibold">
+          When to Walk Away From Each Platform
+        </div>
+        <ul class="space-y-2 text-[13px] list-disc pl-4">
+          <li><strong>Skip Substack</strong> the moment paid newsletter MRR crosses <strong>$850/mo</strong>—staying through $5,000/mo MRR burns $6,000/yr in perpetual platform tax.</li>
+          <li><strong>Skip Mailchimp</strong> for any growing creator or startup list—18% unsubscribed contact bloat plus 0% annual discount inflates real bills 1.7×–2.4×.</li>
+          <li><strong>Skip Brevo</strong> if you publish daily (5×–7×/week)—send-volume tiers multiply 5× and overtake flat unlimited ESPs fast.</li>
+          <li><strong>Skip Ghost(Pro)</strong> if you require visual drip sequences or sponsor marketplaces out of the box.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Reference Directory Index -->
+    <section class="obs-card space-y-4 embed-hide" aria-label="MailTierLab reference directory">
+      <div>
+        <span class="mono text-[10.5px] uppercase tracking-wider text-[var(--accent-bright)]">Complete 2026 Pricing Directory</span>
+        <h2 class="text-lg font-semibold mt-0.5">Drill Down by Subscriber Milestone, Head-to-Head Matchup, or Migration Playbook</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <a href="/tiers/" class="ui-card p-3.5 block hover:border-[var(--accent-hairline)] transition space-y-1">
+          <span class="mono text-[10px] text-[var(--accent-bright)]">MILESTONES</span>
+          <div class="text-sm font-semibold text-[var(--text-primary)]">Subscriber Tiers →</div>
+          <p class="text-xs text-[var(--text-muted)]">Exact cost tables at 1k, 5k, 10k, 25k, 50k &amp; 100k subs.</p>
+        </a>
+        <a href="/compare/" class="ui-card p-3.5 block hover:border-[var(--accent-hairline)] transition space-y-1">
+          <span class="mono text-[10px] text-[var(--accent-bright)]">HEAD-TO-HEAD</span>
+          <div class="text-sm font-semibold text-[var(--text-primary)]">ESP Comparisons →</div>
+          <p class="text-xs text-[var(--text-muted)]">10 head-to-head matchups: beehiiv vs Substack, Mailchimp vs MailerLite, Ghost vs Substack &amp; more.</p>
+        </a>
+        <a href="/substack-calculator/" class="ui-card p-3.5 block hover:border-[var(--accent-hairline)] transition space-y-1">
+          <span class="mono text-[10px] text-[var(--amber)]">REVENUE CUT</span>
+          <div class="text-sm font-semibold text-[var(--text-primary)]">Substack 10% Audit →</div>
+          <p class="text-xs text-[var(--text-muted)]">Exact break-even paid MRR vs beehiiv, Kit &amp; Ghost(Pro).</p>
+        </a>
+        <a href="/platforms/" class="ui-card p-3.5 block hover:border-[var(--accent-hairline)] transition space-y-1">
+          <span class="mono text-[10px] text-[var(--emerald)]">RATE CARDS</span>
+          <div class="text-sm font-semibold text-[var(--text-primary)]">8 Platform Audits →</div>
+          <p class="text-xs text-[var(--text-muted)]">Full bracket cliffs, annual discounts, and hidden overage rules.</p>
+        </a>
+        <a href="/playbooks/" class="ui-card p-3.5 block hover:border-[var(--accent-hairline)] transition space-y-1">
+          <span class="mono text-[10px] text-[var(--accent-bright)]">MIGRATION</span>
+          <div class="text-sm font-semibold text-[var(--text-primary)]">Switch Playbooks →</div>
+          <p class="text-xs text-[var(--text-muted)]">Zero-deliverability-drop checklists to leave Mailchimp or Substack.</p>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+        <span class="mono text-[10.5px] text-[var(--text-faint)] uppercase mr-1">Jump to Milestone:</span>
+        <a href="/tiers/1000-subscribers/" class="obs-badge obs-badge-neutral hover:border-[var(--accent-bright)]">1,000 Subs</a>
+        <a href="/tiers/5000-subscribers/" class="obs-badge obs-badge-neutral hover:border-[var(--accent-bright)]">5,000 Subs</a>
+        <a href="/tiers/10000-subscribers/" class="obs-badge obs-badge-neutral hover:border-[var(--accent-bright)]">10,000 Subs</a>
+        <a href="/tiers/25000-subscribers/" class="obs-badge obs-badge-neutral hover:border-[var(--accent-bright)]">25,000 Subs</a>
+        <a href="/tiers/50000-subscribers/" class="obs-badge obs-badge-neutral hover:border-[var(--accent-bright)]">50,000 Subs</a>
+        <a href="/tiers/100000-subscribers/" class="obs-badge obs-badge-neutral hover:border-[var(--accent-bright)]">100,000 Subs</a>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="obs-card space-y-3 embed-hide" aria-label="Frequently asked questions" data-track-sec="faq">
+      <span class="mono text-[10.5px] uppercase tracking-wider text-[var(--accent-bright)]">Pricing Audit FAQ</span>
+      <h2 class="text-lg font-semibold">Common Questions on 2026 ESP Billing Traps</h2>
+      <div class="divide-y divide-[var(--border-hairline)]">
+        {faqs.map((f) => (
+          <details class="py-3 group">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-4 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-bright)] transition">
+              <span>{f.q}</span>
+              <span class="mono text-xs text-[var(--text-faint)] group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <div class="embed-hide">
+      <MicroFeedbackBar label="2026 ESP pricing ladder" />
+    </div>
+  </div>
+
+  <!-- Home ⌘K Command Palette Modal -->
+  <div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Pricing ladder command palette">
+    <div class="cmd-modal">
+      <div class="cmd-input-row">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" style="color:var(--text-muted);flex-shrink:0;">
+          <circle cx="7.2" cy="7.2" r="4.8" stroke="currentColor" stroke-width="1.4" />
+          <path d="M10.9 10.9L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <input type="text" id="cmdInput" name="command_search" class="cmd-input" placeholder="Filter platform, type 25k, toggle annual, bloat, or Substack MRR…" autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div class="cmd-results" id="cmdResults"></div>
+      <div class="cmd-footer">
+        <span id="cmdStatus">Quick actions</span>
+        <span class="mono text-[10px]">↑↓ Move · ↵ Run</span>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ serializedPlatforms }}>
+    (function () {
+      'use strict';
+      var PLATFORMS = JSON.parse(serializedPlatforms);
+      var MIN_SUBS = 500;
+      var MAX_SUBS = 250000;
+
+      var state = {
+        subs: 10000,
+        billing: 'annual',
+        mrr: 3000,
+        bloat: 18,
+        freq: 4,
+        sortBy: 'effective',
+        selectedId: 'beehiiv',
+        filterId: null,
+        benchMode: 'mailchimp'
+      };
+
+      var SCENARIOS = {
+        creator: { subs: 10000, mrr: 3000, freq: 4, billing: 'annual', bloat: 18 },
+        daily: { subs: 25000, mrr: 5000, freq: 20, billing: 'annual', bloat: 18 },
+        scale: { subs: 50000, mrr: 10000, freq: 12, billing: 'annual', bloat: 18 },
+        mailchimp: { subs: 25000, mrr: 0, freq: 4, billing: 'monthly', bloat: 18, selectedId: 'mailchimp' }
+      };
+
+      // Restore permalink query state (?subs=&bill=&mrr=&bloat=&freq=)
+      try {
+        var sp = new URLSearchParams(location.search);
+        var qSubs = parseInt(sp.get('subs') || '', 10);
+        if (!isNaN(qSubs)) state.subs = Math.max(MIN_SUBS, Math.min(MAX_SUBS, qSubs));
+        var qBill = sp.get('bill');
+        if (qBill === 'monthly' || qBill === 'annual') state.billing = qBill;
+        var qMrr = parseInt(sp.get('mrr') || '', 10);
+        if (!isNaN(qMrr)) state.mrr = Math.max(0, Math.min(20000, qMrr));
+        var qBloat = parseInt(sp.get('bloat') || '', 10);
+        if (qBloat === 0 || qBloat === 18) state.bloat = qBloat;
+        var qFreq = parseInt(sp.get('freq') || '', 10);
+        if (qFreq === 4 || qFreq === 12 || qFreq === 20) state.freq = qFreq;
+      } catch (e) {}
+
+      function goUrl(slug, pos) {
+        var base = ['', 'api', 'go'].join('/');
+        var sid = window.__sid || '';
+        var ref = window.__ref || '';
+        var qs = '?p=' + encodeURIComponent(slug) + (pos ? '&pos=' + encodeURIComponent(pos) : '');
+        if (sid) qs += '&sid=' + encodeURIComponent(sid);
+        if (ref) qs += '&attr=' + encodeURIComponent(ref);
+        return base + qs;
+      }
+
+      function pingInteract(meta) {
+        try {
+          if (window.__isAdm || sessionStorage.getItem('_ev_tool')) return;
+          sessionStorage.setItem('_ev_tool', '1');
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'tool_interact', path: location.pathname, meta: String(meta || 'ladder').slice(0, 60) })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      function lookupBracket(brackets, contacts) {
+        for (var i = 0; i < brackets.length; i++) {
+          if (contacts <= brackets[i].maxSubs) {
+            var next = brackets[i + 1] || null;
+            return { price: brackets[i].monthlyUsd, ceiling: brackets[i].maxSubs, nextPrice: next ? next.monthlyUsd : null };
+          }
+        }
+        var last = brackets[brackets.length - 1];
+        return { price: last.monthlyUsd, ceiling: last.maxSubs, nextPrice: null };
+      }
+
+      function computeOne(p) {
+        var bloatFactor = p.billsUnsubscribed && state.bloat > 0 ? 1 + state.bloat / 100 : 1;
+        var billedContacts = Math.round(state.subs * bloatFactor);
+        var discMult = state.billing === 'annual' && p.annualDiscountPct > 0 ? 1 - p.annualDiscountPct / 100 : 1;
+        var cleanL, actualL, rawStickerPrice, rawActualPrice, ceiling, nextJump, sendCapNote;
+
+        if (p.id === 'brevo') {
+          var volumeMult = state.freq / 4;
+          var effectiveSubsForBrevo = Math.round(state.subs * volumeMult);
+          cleanL = lookupBracket(p.brackets, effectiveSubsForBrevo);
+          actualL = cleanL;
+          if (effectiveSubsForBrevo > 250000) {
+            rawStickerPrice = Math.round(729 * (effectiveSubsForBrevo / 250000));
+            rawActualPrice = rawStickerPrice;
+            ceiling = state.subs;
+            nextJump = 0;
+          } else {
+            rawStickerPrice = cleanL.price;
+            rawActualPrice = actualL.price;
+            ceiling = Math.max(state.subs, Math.floor(actualL.ceiling / volumeMult));
+            nextJump = actualL.nextPrice !== null ? Math.max(0, Math.round((actualL.nextPrice - actualL.price) * discMult)) : 0;
+          }
+          sendCapNote = 'Priced by send volume (' + state.freq + 'x/mo)';
+        } else {
+          cleanL = lookupBracket(p.brackets, state.subs);
+          actualL = lookupBracket(p.brackets, billedContacts);
+          rawStickerPrice = cleanL.price;
+          rawActualPrice = actualL.price;
+          ceiling = actualL.ceiling;
+          nextJump = actualL.nextPrice !== null ? Math.max(0, Math.round((actualL.nextPrice - actualL.price) * discMult)) : 0;
+          sendCapNote = p.sendCapNote;
+        }
+
+        var stickerMonthly = Math.round(rawStickerPrice * discMult);
+        var baseMonthly = Math.round(rawActualPrice * discMult);
+        var bloatPenalty = Math.max(0, baseMonthly - stickerMonthly);
+        var revCut = Math.round((state.mrr * p.paidRevCutPct) / 100);
+        var effectiveMonthly = baseMonthly + revCut;
+        var annualTotal = effectiveMonthly * 12;
+        var costPer1k = (effectiveMonthly / state.subs) * 1000;
+        return {
+          p: p,
+          id: p.id,
+          billedContacts: billedContacts,
+          stickerMonthly: stickerMonthly,
+          baseMonthly: baseMonthly,
+          bloatPenalty: bloatPenalty,
+          revCut: revCut,
+          trapMonthly: bloatPenalty + revCut,
+          effectiveMonthly: effectiveMonthly,
+          annualTotal: annualTotal,
+          costPer1k: costPer1k,
+          ceiling: ceiling,
+          nextJump: nextJump,
+          sendCapNote: sendCapNote
+        };
+      }
+
+      function evaluateAll() {
+        var evaluated = PLATFORMS.map(computeOne);
+        var byEff = evaluated.slice().sort(function (a, b) {
+          return a.effectiveMonthly - b.effectiveMonthly || a.trapMonthly - b.trapMonthly;
+        });
+        var best = byEff[0];
+        var sorted = evaluated.slice().sort(function (a, b) {
+          if (state.sortBy === 'sticker') return a.stickerMonthly - b.stickerMonthly || a.effectiveMonthly - b.effectiveMonthly;
+          return a.effectiveMonthly - b.effectiveMonthly || a.stickerMonthly - b.stickerMonthly;
+        });
+        return { evaluated: evaluated, sorted: sorted, best: best };
+      }
+
+      function sliderToSubs(val) {
+        var t = Math.max(0, Math.min(1, val / 1000));
+        var raw = MIN_SUBS * Math.pow(MAX_SUBS / MIN_SUBS, t);
+        if (raw < 2000) return Math.round(raw / 100) * 100;
+        if (raw < 10000) return Math.round(raw / 250) * 250;
+        if (raw < 50000) return Math.round(raw / 1000) * 1000;
+        return Math.round(raw / 2500) * 2500;
+      }
+
+      function subsToSlider(subs) {
+        var clamped = Math.max(MIN_SUBS, Math.min(MAX_SUBS, subs));
+        return Math.round((Math.log(clamped / MIN_SUBS) / Math.log(MAX_SUBS / MIN_SUBS)) * 1000);
+      }
+
+      function fmtMoney(v) { return '$' + Math.round(v).toLocaleString('en-US'); }
+
+      function currentPermalink() {
+        var u = new URL(location.origin + '/');
+        u.searchParams.set('subs', String(state.subs));
+        u.searchParams.set('bill', state.billing);
+        u.searchParams.set('mrr', String(state.mrr));
+        u.searchParams.set('bloat', String(state.bloat));
+        u.searchParams.set('freq', String(state.freq));
+        return u.toString();
+      }
+
+      var els = {
+        subSlider: document.getElementById('subSlider'),
+        subInput: document.getElementById('subInput'),
+        presetTicks: document.getElementById('presetTicks'),
+        mrrSlider: document.getElementById('mrrSlider'),
+        mrrInput: document.getElementById('mrrInput'),
+        mrrTicks: document.getElementById('mrrTicks'),
+        billMonthly: document.getElementById('billMonthly'),
+        billAnnual: document.getElementById('billAnnual'),
+        freqBtns: document.querySelectorAll('#freqGroup [data-freq]'),
+        scenarioChips: document.querySelectorAll('#scenarioBar [data-scenario]'),
+        bloatToggle: document.getElementById('bloatToggle'),
+        sortTabs: document.querySelectorAll('.mini-tab'),
+        providerList: document.getElementById('providerList'),
+        visibleCount: document.getElementById('visibleCount'),
+        activeFilterChip: document.getElementById('activeFilterChip'),
+        activeFilterText: document.getElementById('activeFilterText'),
+        heroSavingsVal: document.getElementById('heroSavingsVal'),
+        heroSavingsPct: document.getElementById('heroSavingsPct'),
+        heroSavingsDetail: document.getElementById('heroSavingsDetail'),
+        benchToggleBtn: document.getElementById('benchToggleBtn'),
+        inspName: document.getElementById('inspName'),
+        inspPlan: document.getElementById('inspPlan'),
+        inspPrice: document.getElementById('inspPrice'),
+        inspAnnual: document.getElementById('inspAnnual'),
+        inspContacts: document.getElementById('inspContacts'),
+        inspBase: document.getElementById('inspBase'),
+        inspTrap: document.getElementById('inspTrap'),
+        inspCliff: document.getElementById('inspCliff'),
+        inspTrapBox: document.getElementById('inspTrapBox'),
+        inspTrapHeading: document.getElementById('inspTrapHeading'),
+        inspTrapDelta: document.getElementById('inspTrapDelta'),
+        inspTrapDesc: document.getElementById('inspTrapDesc'),
+        fitAuto: document.getElementById('fitAuto'),
+        fitAds: document.getElementById('fitAds'),
+        fitPaid: document.getElementById('fitPaid'),
+        inspSkip: document.getElementById('inspSkip'),
+        inspCta: document.getElementById('inspCta'),
+        inspAuditLink: document.getElementById('inspAuditLink'),
+        inspSwitchCta: document.getElementById('inspSwitchCta'),
+        inspSwitchText: document.getElementById('inspSwitchText'),
+        curveSvg: document.getElementById('curveSvg'),
+        curveLegend: document.getElementById('curveLegend'),
+        kpiWinner: document.getElementById('kpiWinner'),
+        kpiWinnerSub: document.getElementById('kpiWinnerSub'),
+        kpiCpm: document.getElementById('kpiCpm'),
+        kpiSaveYr: document.getElementById('kpiSaveYr'),
+        kpiSaveSub: document.getElementById('kpiSaveSub'),
+        kpiWorstTrap: document.getElementById('kpiWorstTrap'),
+        kpiWorstTrapSub: document.getElementById('kpiWorstTrapSub'),
+        btnExportPng: document.getElementById('btnExportPng'),
+        btnCopyMd: document.getElementById('btnCopyMd'),
+        btnCopyUrl: document.getElementById('btnCopyUrl'),
+        actionStatus: document.getElementById('actionStatus'),
+        draftEmailForm: document.getElementById('draftEmailForm'),
+        draftEmailInput: document.getElementById('draftEmailInput'),
+        draftEmailBtn: document.getElementById('draftEmailBtn'),
+        draftEmailMsg: document.getElementById('draftEmailMsg'),
+        cmdBackdrop: document.getElementById('cmdBackdrop'),
+        cmdInput: document.getElementById('cmdInput'),
+        cmdResults: document.getElementById('cmdResults'),
+        cmdStatus: document.getElementById('cmdStatus')
+      };
+
+      function renderCurve(evaluated, bestId) {
+        // Pick Top 4 stacks: Selected, Cheapest Leader, Mailchimp, Substack (deduplicated + filled)
+        var wantedIds = [state.selectedId, bestId, 'mailchimp', 'substack', 'beehiiv', 'kit'];
+        var picked = [];
+        wantedIds.forEach(function (id) {
+          if (picked.length >= 4) return;
+          if (picked.some(function (x) { return x.id === id; })) return;
+          var found = evaluated.find(function (x) { return x.id === id; });
+          if (found) picked.push(found);
+        });
+
+        var W = 360, H = 172, padL = 42, padR = 12, padT = 12, padB = 24;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        var maxY = Math.max(600, Math.max.apply(null, picked.map(function (x) { return x.annualTotal; })));
+        var niceMax = Math.ceil(maxY / 500) * 500;
+        var xForM = function (m) { return padL + ((m - 1) / 11) * plotW; };
+        var yForV = function (v) { return padT + plotH - (v / niceMax) * plotH; };
+
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        var gridStroke = isLight ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.065)';
+        var axisFill = isLight ? '#64748B' : '#585E68';
+        var html = '';
+        [0, 0.5, 1].forEach(function (r) {
+          var v = Math.round(niceMax * r);
+          var y = yForV(v);
+          html += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + gridStroke + '" stroke-dasharray="2 3" />';
+          html += '<text x="' + (padL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="' + axisFill + '" font-family="JetBrains Mono, monospace" font-size="8.5">$' + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v) + '</text>';
+        });
+
+        [1, 4, 8, 12].forEach(function (m) {
+          html += '<text x="' + xForM(m).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" fill="' + axisFill + '" font-family="JetBrains Mono, monospace" font-size="8.5">Mo ' + m + '</text>';
+        });
+
+        picked.forEach(function (item) {
+          var isSel = item.id === state.selectedId;
+          var pts = [];
+          for (var m = 1; m <= 12; m++) {
+            pts.push((m === 1 ? 'M ' : 'L ') + xForM(m).toFixed(1) + ' ' + yForV(item.effectiveMonthly * m).toFixed(1));
+          }
+          html += '<path d="' + pts.join(' ') + '" fill="none" stroke="' + item.p.color + '" stroke-width="' + (isSel ? 2.4 : 1.55) + '" stroke-opacity="' + (isSel ? 1 : 0.72) + '" stroke-linecap="round" />';
+          var endX = xForM(12), endY = yForV(item.annualTotal);
+          html += '<circle cx="' + endX.toFixed(1) + '" cy="' + endY.toFixed(1) + '" r="' + (isSel ? 3.8 : 2.6) + '" fill="' + item.p.color + '" />';
+        });
+
+        els.curveSvg.innerHTML = html;
+        els.curveLegend.innerHTML = picked.map(function (it) {
+          return '<button type="button" class="legend-item' + (it.id === state.selectedId ? ' active' : '') + '" data-leg="' + it.id + '" style="background:none;border:none;padding:0;"><span class="legend-swatch" style="background:' + it.p.color + '"></span><span>' + it.p.shortName + ' ' + fmtMoney(it.annualTotal) + '</span></button>';
+        }).join('');
+
+        els.curveLegend.querySelectorAll('[data-leg]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.selectedId = b.getAttribute('data-leg');
+            render();
+          });
+        });
+      }
+
+      var lastEval = null;
+
+      function render() {
+        var res = evaluateAll();
+        lastEval = res;
+        var evaluated = res.evaluated;
+        var sorted = res.sorted;
+        var best = res.best;
+
+        var visible = state.filterId ? sorted.filter(function (x) { return x.id === state.filterId; }) : sorted;
+        if (!visible.some(function (x) { return x.id === state.selectedId; })) {
+          state.selectedId = visible[0].id;
+        }
+
+        // Sync Controls
+        var sVal = subsToSlider(state.subs);
+        els.subSlider.value = String(sVal);
+        els.subSlider.style.setProperty('--pct', (sVal / 10) + '%');
+        if (document.activeElement !== els.subInput) els.subInput.value = state.subs.toLocaleString('en-US');
+
+        els.mrrSlider.value = String(state.mrr);
+        els.mrrSlider.style.setProperty('--pct', ((state.mrr / 20000) * 100) + '%');
+        if (document.activeElement !== els.mrrInput) els.mrrInput.value = fmtMoney(state.mrr);
+
+        els.presetTicks.querySelectorAll('.preset-tick').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-subs')) === state.subs);
+        });
+        els.mrrTicks.querySelectorAll('.preset-tick').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-mrr')) === state.mrr);
+        });
+
+        els.billMonthly.classList.toggle('active', state.billing === 'monthly');
+        els.billAnnual.classList.toggle('active', state.billing === 'annual');
+        els.freqBtns.forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-freq')) === state.freq);
+        });
+        els.scenarioChips.forEach(function (c) {
+          var key = c.getAttribute('data-scenario');
+          var sc = SCENARIOS[key];
+          var isMatch = !!(sc && state.subs === sc.subs && state.mrr === sc.mrr && state.freq === sc.freq && state.billing === sc.billing && state.bloat === sc.bloat);
+          c.classList.toggle('active', isMatch);
+        });
+        els.bloatToggle.classList.toggle('active', state.bloat > 0);
+        els.bloatToggle.setAttribute('aria-pressed', String(state.bloat > 0));
+
+        els.sortTabs.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-sort') === state.sortBy); });
+
+        els.visibleCount.textContent = visible.length + ' / ' + PLATFORMS.length;
+        if (state.filterId) {
+          var fp = PLATFORMS.find(function (x) { return x.id === state.filterId; });
+          els.activeFilterChip.classList.add('visible');
+          els.activeFilterText.textContent = fp ? fp.shortName : state.filterId;
+        } else {
+          els.activeFilterChip.classList.remove('visible');
+        }
+
+        // Benchmark comparison
+        var mc = evaluated.find(function (x) { return x.id === 'mailchimp'; });
+        var ss = evaluated.find(function (x) { return x.id === 'substack'; });
+        var avgMo = evaluated.reduce(function (acc, x) { return acc + x.effectiveMonthly; }, 0) / evaluated.length;
+        var benchMo = mc ? mc.effectiveMonthly : avgMo;
+        var benchLabel = 'vs. Mailchimp';
+        var benchSub = 'vs. Mailchimp Standard' + (state.bloat > 0 ? ' + 18% bloat' : '');
+        if (state.benchMode === 'substack' && ss) {
+          benchMo = ss.effectiveMonthly;
+          benchLabel = 'vs. Substack';
+          benchSub = 'vs. Substack 10% paid cut';
+        } else if (state.benchMode === 'avg') {
+          benchMo = avgMo;
+          benchLabel = 'vs. 8-ESP Avg';
+          benchSub = 'vs. 8-platform average';
+        }
+
+        var annSave = Math.max(0, Math.round((benchMo - best.effectiveMonthly) * 12));
+        var pctSave = benchMo > 0 ? Math.max(0, Math.round(((benchMo - best.effectiveMonthly) / benchMo) * 100)) : 0;
+        els.benchToggleBtn.textContent = benchLabel;
+        els.heroSavingsVal.textContent = 'Save ' + fmtMoney(annSave) + ' / yr';
+        els.heroSavingsPct.textContent = pctSave + '% lower';
+        if (els.heroSavingsDetail) {
+          els.heroSavingsDetail.textContent = best.p.shortName + ' ' + fmtMoney(best.annualTotal) + ' vs ' + fmtMoney(Math.round(benchMo * 12));
+        }
+
+        // Build Provider Rows
+        var maxMonthly = Math.max(1, Math.max.apply(null, evaluated.map(function (x) { return Math.max(x.effectiveMonthly, x.stickerMonthly); })));
+        els.providerList.innerHTML = '';
+
+        visible.forEach(function (item, idx) {
+          var isBest = item.id === best.id;
+          var isSel = item.id === state.selectedId;
+          var displayMo = state.sortBy === 'sticker' ? item.stickerMonthly : item.effectiveMonthly;
+          var basePct = Math.max(2, (item.stickerMonthly / maxMonthly) * 100);
+          var trapPct = state.sortBy === 'sticker' ? 0 : (item.trapMonthly > 0 ? Math.max(2, (item.trapMonthly / maxMonthly) * 100) : 0);
+          if (item.stickerMonthly === 0 && item.trapMonthly > 0) basePct = 0;
+
+          var row = document.createElement('div');
+          row.className = 'provider-row' + (isBest ? ' is-best' : '') + (isSel ? ' selected' : '');
+          row.setAttribute('role', 'listitem');
+
+          var trapBadge = '';
+          if (item.bloatPenalty > 0) trapBadge = '<span class="trap-pill">+' + fmtMoney(item.bloatPenalty) + '/mo bloat</span>';
+          else if (item.revCut > 0) trapBadge = '<span class="trap-pill">+' + fmtMoney(item.revCut) + '/mo ' + item.p.paidRevCutPct + '% cut</span>';
+
+          var deltaVsBench = Math.round((benchMo - item.effectiveMonthly) * 12);
+          var deltaTxt = isBest
+            ? 'Lowest TCO'
+            : (deltaVsBench > 0 ? 'Saves ' + fmtMoney(deltaVsBench) + '/yr ' + benchLabel : '+' + fmtMoney(item.effectiveMonthly - best.effectiveMonthly) + '/mo vs #1');
+
+          var ctaHref = goUrl(item.p.affiliateSlug, 'ladder_row_' + item.p.id);
+          row.innerHTML =
+            '<div class="row-inner">' +
+              '<div class="row-head">' +
+                '<span class="row-index">' + String(idx + 1).padStart(2, '0') + '</span>' +
+                '<span class="provider-dot" style="background:' + item.p.color + '"></span>' +
+                '<div class="provider-title-block">' +
+                  '<span class="provider-name">' + item.p.name + '</span>' +
+                  '<span class="plan-badge">' + item.p.planName + '</span>' +
+                  (isBest ? '<span class="best-pill">Lowest TCO</span>' : '') +
+                  trapBadge +
+                '</div>' +
+              '</div>' +
+              '<div class="row-cost">' +
+                '<div class="cost-main">' + fmtMoney(displayMo) + '<span class="cost-unit">/mo</span></div>' +
+                '<div class="cost-sub">' +
+                  '<span>' + fmtMoney(displayMo * 12) + '/yr</span>' +
+                  '<span class="cost-delta' + (isBest ? ' baseline' : '') + '">' + deltaTxt + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="row-bar-area">' +
+                '<div class="bar-track">' +
+                  (basePct > 0 ? '<div class="bar-fill-base' + (trapPct === 0 ? ' no-overage' : '') + '" style="width:' + basePct.toFixed(1) + '%"></div>' : '') +
+                  (trapPct > 0 ? '<div class="bar-fill-overage" style="width:' + trapPct.toFixed(1) + '%"></div>' : '') +
+                '</div>' +
+                '<div class="row-foot">' +
+                  '<span>' + item.sendCapNote + ' · ' + (item.p.annualDiscountPct > 0 ? item.p.annualDiscountPct + '% annual off' : '0% annual discount') + '</span>' +
+                  '<span class="flex items-center gap-2">' +
+                    '<span class="mono text-[var(--text-faint)]">$' + item.costPer1k.toFixed(2) + '/1k</span>' +
+                    '<a class="row-cta-inline" href="' + ctaHref + '" target="_blank" rel="sponsored nofollow noopener" data-go-slug="' + item.p.affiliateSlug + '">Visit ' + item.p.shortName + ' →</a>' +
+                  '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="row-drawer">' +
+                '<div><strong class="text-[var(--amber)]">Hidden Trap:</strong> ' + item.p.hiddenTrap + '</div>' +
+                '<div><strong class="text-[var(--text-primary)]">Who Should Skip:</strong> ' + item.p.skipIf + '</div>' +
+                '<div class="flex flex-wrap items-center gap-3 pt-1 mono text-[11px]">' +
+                  '<span>Free tier: ' + (item.p.freeTierLimit > 0 ? item.p.freeTierLimit.toLocaleString('en-US') + ' subs' : '14d trial') + '</span>' +
+                  '<span>Billed contacts: ' + item.billedContacts.toLocaleString('en-US') + '</span>' +
+                  '<a href="' + ['', 'platforms', item.p.id, ''].join('/') + '" class="text-[var(--accent-bright)] underline">Full ' + item.p.shortName + ' Rate Audit →</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          row.addEventListener('pointermove', function (e) {
+            var rect = row.getBoundingClientRect();
+            row.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+            row.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+          });
+
+          row.addEventListener('click', function (e) {
+            if (e.target && e.target.closest && e.target.closest('a')) return;
+            state.selectedId = item.id;
+            render();
+          });
+
+          els.providerList.appendChild(row);
+        });
+
+        // Update Forensic Inspector
+        var sel = evaluated.find(function (x) { return x.id === state.selectedId; }) || best;
+        els.inspName.textContent = sel.p.name;
+        els.inspPlan.textContent = sel.p.planName;
+        els.inspPrice.textContent = fmtMoney(sel.effectiveMonthly) + '/mo';
+        els.inspAnnual.textContent = fmtMoney(sel.annualTotal) + ' / yr';
+        els.inspContacts.textContent = sel.billedContacts.toLocaleString('en-US') + (sel.billedContacts > state.subs ? ' (+18% bloat)' : ' active');
+        els.inspBase.textContent = fmtMoney(sel.stickerMonthly) + ' / mo';
+        els.inspTrap.textContent = sel.trapMonthly > 0 ? '+' + fmtMoney(sel.trapMonthly) + ' / mo' : '$0 / mo';
+        els.inspCliff.textContent = sel.nextJump > 0 ? '>' + sel.ceiling.toLocaleString('en-US') + ' subs (+' + fmtMoney(sel.nextJump) + '/mo)' : 'Top audited bracket';
+
+        var isClean = sel.trapMonthly === 0;
+        els.inspTrapBox.classList.toggle('clean', isClean);
+        els.inspTrapHeading.textContent = isClean ? 'CLEAN BILLING AT THIS TIER' : 'ACTIVE HIDDEN TAX DETECTED';
+        els.inspTrapDelta.textContent = isClean ? '$0/yr extra tax' : '+' + fmtMoney(sel.trapMonthly * 12) + '/yr tax';
+        els.inspTrapDesc.textContent = sel.p.hiddenTrap;
+
+        els.fitAuto.textContent = sel.p.automationsRating;
+        els.fitAds.textContent = sel.p.adNetworkRating;
+        els.fitPaid.textContent = sel.p.paidTiersRating;
+        els.inspSkip.textContent = sel.p.skipIf;
+        var selSaveVsBench = Math.round((benchMo - sel.effectiveMonthly) * 12);
+        var selOverBest = Math.round(sel.annualTotal - best.annualTotal);
+        if (sel.id === 'substack') {
+          els.inspCta.textContent = 'Verify Substack 10% Terms →';
+        } else if (selSaveVsBench > 100) {
+          els.inspCta.textContent = 'Start on ' + sel.p.shortName + ' (Save ' + fmtMoney(selSaveVsBench) + '/yr) →';
+        } else {
+          els.inspCta.textContent = 'Check ' + sel.p.shortName + ' Pricing →';
+        }
+        els.inspCta.setAttribute('href', goUrl(sel.p.affiliateSlug, 'inspector_' + sel.p.id));
+        els.inspCta.setAttribute('data-go-slug', sel.p.affiliateSlug);
+        els.inspAuditLink.setAttribute('href', ['', 'platforms', sel.p.id, ''].join('/'));
+
+        if (els.inspSwitchCta && els.inspSwitchText) {
+          var betterAlt = (sel.id === 'substack' || sel.id === 'mailchimp' || sel.id === 'klaviyo') && selOverBest >= 300
+            ? (state.mrr >= 800 && sel.id === 'substack' ? (evaluated.find(function (x) { return x.id === 'beehiiv'; }) || best) : best)
+            : null;
+          if (betterAlt && betterAlt.id !== sel.id && sel.annualTotal > betterAlt.annualTotal) {
+            var altSave = Math.round(sel.annualTotal - betterAlt.annualTotal);
+            els.inspSwitchCta.classList.remove('hidden');
+            els.inspSwitchCta.classList.add('flex');
+            els.inspSwitchCta.setAttribute('href', goUrl(betterAlt.p.affiliateSlug, 'switch_from_' + sel.p.id));
+            els.inspSwitchCta.setAttribute('data-go-slug', betterAlt.p.affiliateSlug);
+            els.inspSwitchText.textContent = 'Overpaying ' + fmtMoney(altSave) + '/yr? Switch to ' + betterAlt.p.shortName;
+          } else {
+            els.inspSwitchCta.classList.add('hidden');
+            els.inspSwitchCta.classList.remove('flex');
+          }
+        }
+
+        // KPI Strip
+        els.kpiWinner.textContent = best.p.name;
+        els.kpiWinnerSub.textContent = fmtMoney(best.effectiveMonthly) + '/mo · ' + fmtMoney(best.annualTotal) + '/yr (' + state.billing + ')';
+        els.kpiCpm.textContent = '$' + best.costPer1k.toFixed(2);
+        els.kpiSaveYr.textContent = fmtMoney(annSave) + ' / yr';
+        els.kpiSaveSub.textContent = benchSub;
+
+        var worstTrap = evaluated.slice().sort(function (a, b) { return b.trapMonthly - a.trapMonthly; })[0];
+        els.kpiWorstTrap.textContent = worstTrap.trapMonthly > 0 ? worstTrap.p.shortName + ' +' + fmtMoney(worstTrap.trapMonthly * 12) + '/yr' : '$0 Active Tax';
+        els.kpiWorstTrapSub.textContent = worstTrap.trapMonthly > 0 ? worstTrap.p.trapLabel : 'Toggle 18% bloat or MRR > $0 to inspect traps';
+
+        renderCurve(evaluated, best.id);
+      }
+
+      // Action Bar: Download 1200x630 PNG Cost Card (Theme-Aware: Obsidian Dark / Precision Porcelain Light)
+      function downloadPngCard() {
+        if (!lastEval) return;
+        var canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 630;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        var P = isLight
+          ? {
+              bg: '#F8F9FB',
+              glow0: 'rgba(79, 70, 229, 0.11)',
+              glow1: 'rgba(248, 249, 251, 0)',
+              kicker: '#4F46E5',
+              ink: '#0F172A',
+              muted: '#64748B',
+              faint: '#64748B',
+              rowBestFill: 'rgba(79, 70, 229, 0.08)',
+              rowFill: '#FFFFFF',
+              rowBestStroke: 'rgba(79, 70, 229, 0.38)',
+              rowStroke: 'rgba(15, 23, 42, 0.10)',
+              track: '#E2E8F0',
+              barBest: '#047857',
+              barTrap: '#B45309',
+              barAccent: '#4F46E5',
+              frameStroke: 'rgba(15, 23, 42, 0.10)'
+            }
+          : {
+              bg: '#08090A',
+              glow0: 'rgba(129, 140, 248, 0.22)',
+              glow1: 'rgba(8, 9, 10, 0)',
+              kicker: '#818CF8',
+              ink: '#F7F8F8',
+              muted: '#8A8F98',
+              faint: '#585E68',
+              rowBestFill: 'rgba(94,106,210,0.16)',
+              rowFill: 'rgba(255,255,255,0.03)',
+              rowBestStroke: 'rgba(129,140,248,0.45)',
+              rowStroke: 'rgba(255,255,255,0.07)',
+              track: 'rgba(255,255,255,0.06)',
+              barBest: '#6EE7B7',
+              barTrap: '#E5A94C',
+              barAccent: '#818CF8',
+              frameStroke: 'rgba(255,255,255,0.08)'
+            };
+
+        ctx.fillStyle = P.bg;
+        ctx.fillRect(0, 0, 1200, 630);
+        var grad = ctx.createRadialGradient(600, 0, 40, 600, 0, 720);
+        grad.addColorStop(0, P.glow0);
+        grad.addColorStop(1, P.glow1);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1200, 630);
+
+        ctx.strokeStyle = P.frameStroke;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(20, 20, 1160, 590);
+
+        // Header
+        ctx.fillStyle = P.kicker;
+        ctx.font = '600 15px monospace';
+        ctx.fillText('MAILTIERLAB.COM · 2026 LIVE ESP COST AUDIT', 56, 56);
+
+        ctx.fillStyle = P.ink;
+        ctx.font = '700 34px sans-serif';
+        ctx.fillText(
+          state.subs.toLocaleString('en-US') + ' Subscribers · ' + fmtMoney(state.mrr) + '/mo Paid MRR · ' + (state.billing === 'annual' ? 'Annual' : 'Monthly'),
+          56,
+          104
+        );
+
+        ctx.fillStyle = P.muted;
+        ctx.font = '400 16px monospace';
+        ctx.fillText('Send Freq: ' + state.freq + 'x/mo  |  Unsub Bloat: ' + state.bloat + '%  |  Lowest TCO: ' + lastEval.best.p.name + ' (' + fmtMoney(lastEval.best.annualTotal) + '/yr)', 56, 136);
+
+        // Rows
+        var maxMo = Math.max(1, Math.max.apply(null, lastEval.sorted.map(function (x) { return x.effectiveMonthly; })));
+        lastEval.sorted.forEach(function (item, idx) {
+          var y = 186 + idx * 50;
+          ctx.fillStyle = idx === 0 ? P.rowBestFill : P.rowFill;
+          ctx.fillRect(56, y - 28, 1088, 40);
+          ctx.strokeStyle = idx === 0 ? P.rowBestStroke : P.rowStroke;
+          ctx.strokeRect(56, y - 28, 1088, 40);
+
+          ctx.fillStyle = P.ink;
+          ctx.font = '600 17px sans-serif';
+          ctx.fillText((idx + 1) + '. ' + item.p.name, 74, y - 2);
+
+          // Bar
+          var barX = 300, barMaxW = 540;
+          var barW = Math.max(8, (item.effectiveMonthly / maxMo) * barMaxW);
+          ctx.fillStyle = P.track;
+          ctx.fillRect(barX, y - 14, barMaxW, 12);
+          ctx.fillStyle = idx === 0 ? P.barBest : (item.trapMonthly > 0 ? P.barTrap : P.barAccent);
+          ctx.fillRect(barX, y - 14, barW, 12);
+
+          // Price
+          ctx.fillStyle = P.ink;
+          ctx.font = '600 17px monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(fmtMoney(item.effectiveMonthly) + '/mo  (' + fmtMoney(item.annualTotal) + '/yr)', 1126, y - 2);
+          ctx.textAlign = 'left';
+        });
+
+        ctx.fillStyle = P.faint;
+        ctx.font = '400 13px monospace';
+        ctx.fillText('Audited 2026 rate cards · Interactive calculator & Substack 10% break-even tool at https://mailtierlab.com', 56, 602);
+
+        var a = document.createElement('a');
+        a.download = 'mailtierlab-' + state.subs + '-subs-audit.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showActionStatus('Downloaded 1200×630 PNG Cost Card');
+        pingInteract('export_png');
+      }
+
+      function fallbackCopyText(value) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = value;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.pointerEvents = 'none';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return Boolean(ok);
+        } catch (e) {
+          return false;
+        }
+      }
+      function safeCopyText(text) {
+        var value = String(text == null ? '' : text);
+        if (!value) return Promise.resolve(false);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(value).then(
+            function () { return true; },
+            function () { return fallbackCopyText(value); }
+          );
+        }
+        return Promise.resolve(fallbackCopyText(value));
+      }
+
+      function copyMarkdownTable() {
+        if (!lastEval) return;
+        var lines = [
+          '### 2026 ESP Cost Audit (' + state.subs.toLocaleString('en-US') + ' subs, ' + fmtMoney(state.mrr) + '/mo paid MRR, ' + state.freq + 'x/mo sends, ' + state.billing + ', ' + state.bloat + '% unsub bloat)',
+          '',
+          '| Rank | Platform | Monthly Cost | 12-Month Total | Hidden Tax |',
+          '|---:|---|---:|---:|---:|'
+        ];
+        lastEval.sorted.forEach(function (it, i) {
+          lines.push('| ' + (i + 1) + ' | ' + it.p.name + ' (' + it.p.planName + ') | ' + fmtMoney(it.effectiveMonthly) + '/mo | ' + fmtMoney(it.annualTotal) + '/yr | ' + (it.trapMonthly > 0 ? '+' + fmtMoney(it.trapMonthly) + '/mo' : '$0') + ' |');
+        });
+        lines.push('', 'Source: ' + currentPermalink());
+        safeCopyText(lines.join('\n')).then(function (ok) {
+          if (!ok) return;
+          showActionStatus('Copied Reddit/X Markdown Table');
+          pingInteract('copy_markdown');
+        });
+      }
+
+      function copyPermalink() {
+        var url = currentPermalink();
+        try { history.replaceState(null, '', url); } catch (e) {}
+        safeCopyText(url).then(function (ok) {
+          if (!ok) return;
+          showActionStatus('Copied Permalink URL');
+          pingInteract('copy_permalink');
+        });
+      }
+
+      function showActionStatus(msg) {
+        els.actionStatus.textContent = '✓ ' + msg;
+        setTimeout(function () { if (els.actionStatus.textContent === '✓ ' + msg) els.actionStatus.textContent = ''; }, 3000);
+      }
+
+      // Wire Controls
+      els.subSlider.addEventListener('input', function () {
+        state.subs = sliderToSubs(Number(els.subSlider.value));
+        render();
+        pingInteract('sub_slider');
+      });
+      els.subInput.addEventListener('change', function () {
+        var v = parseInt(els.subInput.value.replace(/[^\d]/g, ''), 10);
+        if (!isNaN(v)) state.subs = Math.max(MIN_SUBS, Math.min(MAX_SUBS, v));
+        render();
+        pingInteract('sub_input');
+      });
+      els.presetTicks.querySelectorAll('.preset-tick').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.subs = Number(b.getAttribute('data-subs'));
+          render();
+          pingInteract('sub_preset');
+        });
+      });
+
+      els.mrrSlider.addEventListener('input', function () {
+        state.mrr = Number(els.mrrSlider.value);
+        render();
+        pingInteract('mrr_slider');
+      });
+      els.mrrInput.addEventListener('change', function () {
+        var v = parseInt(els.mrrInput.value.replace(/[^\d]/g, ''), 10);
+        if (!isNaN(v)) state.mrr = Math.max(0, Math.min(20000, v));
+        render();
+        pingInteract('mrr_input');
+      });
+      els.mrrTicks.querySelectorAll('.preset-tick').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.mrr = Number(b.getAttribute('data-mrr'));
+          render();
+          pingInteract('mrr_preset');
+        });
+      });
+
+      els.billMonthly.addEventListener('click', function () { state.billing = 'monthly'; render(); pingInteract('bill_monthly'); });
+      els.billAnnual.addEventListener('click', function () { state.billing = 'annual'; render(); pingInteract('bill_annual'); });
+      els.freqBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.freq = Number(b.getAttribute('data-freq')) || 4;
+          render();
+          pingInteract('freq_' + state.freq);
+        });
+      });
+      els.scenarioChips.forEach(function (c) {
+        c.addEventListener('click', function () {
+          var key = c.getAttribute('data-scenario');
+          var sc = SCENARIOS[key];
+          if (!sc) return;
+          state.subs = sc.subs;
+          state.mrr = sc.mrr;
+          state.freq = sc.freq;
+          state.billing = sc.billing;
+          state.bloat = sc.bloat;
+          state.filterId = null;
+          if (sc.selectedId) state.selectedId = sc.selectedId;
+          render();
+          pingInteract('scenario_' + key);
+        });
+      });
+      els.bloatToggle.addEventListener('click', function () { state.bloat = state.bloat > 0 ? 0 : 18; render(); pingInteract('bloat_toggle'); });
+
+      els.sortTabs.forEach(function (t) {
+        t.addEventListener('click', function () { state.sortBy = t.getAttribute('data-sort'); render(); });
+      });
+
+      els.activeFilterChip.addEventListener('click', function () { state.filterId = null; render(); });
+
+      var BENCH_MODES = ['mailchimp', 'substack', 'avg'];
+      els.benchToggleBtn.addEventListener('click', function () {
+        state.benchMode = BENCH_MODES[(BENCH_MODES.indexOf(state.benchMode) + 1) % BENCH_MODES.length];
+        render();
+      });
+
+      els.btnExportPng.addEventListener('click', downloadPngCard);
+      els.btnCopyMd.addEventListener('click', copyMarkdownTable);
+      els.btnCopyUrl.addEventListener('click', copyPermalink);
+
+      // Email Draft Form -> POST /api/draft-email
+      els.draftEmailForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = String(els.draftEmailInput.value || '').trim();
+        if (!email) return;
+        els.draftEmailBtn.disabled = true;
+        els.draftEmailBtn.textContent = 'Sending…';
+        els.draftEmailMsg.classList.remove('hidden');
+        els.draftEmailMsg.style.color = 'var(--text-muted)';
+        els.draftEmailMsg.textContent = 'Delivering your 12-month ESP cost audit permalink…';
+
+        var draftTitle = state.subs.toLocaleString('en-US') + ' Subs ESP Cost Audit (' + fmtMoney(state.mrr) + ' MRR)';
+        fetch('/api/draft-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, draftUrl: currentPermalink(), draftTitle: draftTitle })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && data.ok) {
+              els.draftEmailMsg.style.color = 'var(--emerald)';
+              els.draftEmailMsg.textContent = '✓ ' + (data.message || 'Audit link sent! Check your inbox.');
+              els.draftEmailInput.value = '';
+            } else {
+              els.draftEmailMsg.style.color = 'var(--amber)';
+              els.draftEmailMsg.textContent = (data && data.error) || 'Could not send email right now. Use Copy Permalink URL above.';
+            }
+          })
+          .catch(function () {
+            els.draftEmailMsg.style.color = 'var(--amber)';
+            els.draftEmailMsg.textContent = 'Network error. Please use Copy Permalink URL above.';
+          })
+          .finally(function () {
+            els.draftEmailBtn.disabled = false;
+            els.draftEmailBtn.textContent = 'Send Audit →';
+          });
+      });
+
+      // Home ⌘K Command Palette
+      var cmdOpen = false, cmdIdx = 0, cmdItems = [];
+      function buildCmdActions() {
+        var list = [];
+        if (state.filterId) {
+          list.push({ group: 'Filter', label: 'Show all 8 platforms', sub: 'Reset', kw: 'all reset clear', run: function () { state.filterId = null; } });
+        }
+        PLATFORMS.forEach(function (p) {
+          list.push({ group: 'Inspect Platform', label: 'Inspect ' + p.name, sub: p.planName, kw: 'inspect ' + p.name + ' ' + p.id, run: function () { state.filterId = null; state.selectedId = p.id; } });
+          list.push({ group: 'Filter', label: 'Filter to ' + p.name + ' only', sub: 'Isolate', kw: 'filter only ' + p.name + ' ' + p.id, run: function () { state.filterId = p.id; state.selectedId = p.id; } });
+        });
+        [1000, 5000, 10000, 25000, 50000, 100000].forEach(function (n) {
+          list.push({ group: 'Jump Subscribers', label: 'Set subscribers to ' + n.toLocaleString('en-US'), sub: (n / 1000) + 'k', kw: 'jump ' + n + ' ' + (n / 1000) + 'k', run: function () { state.subs = n; } });
+        });
+        list.push(
+          { group: 'Controls', label: state.billing === 'annual' ? 'Switch billing to Monthly' : 'Switch billing to Annual', sub: 'Key A', kw: 'annual monthly billing', run: function () { state.billing = state.billing === 'annual' ? 'monthly' : 'annual'; } },
+          { group: 'Controls', label: 'Set send frequency to Daily (20×/mo)', sub: '20x', kw: 'daily send frequency brevo 20x', run: function () { state.freq = 20; } },
+          { group: 'Controls', label: 'Set send frequency to Weekly (4×/mo)', sub: '4x', kw: 'weekly send frequency brevo 4x', run: function () { state.freq = 4; } },
+          { group: 'Controls', label: state.bloat > 0 ? 'Disable Mailchimp 18% Unsubscribed Bloat' : 'Enable Mailchimp 18% Unsubscribed Bloat', sub: state.bloat + '%', kw: 'bloat mailchimp unsubscribed trap', run: function () { state.bloat = state.bloat > 0 ? 0 : 18; } },
+          { group: 'Controls', label: state.mrr > 0 ? 'Reset Paid Newsletter MRR to $0' : 'Set Paid Newsletter MRR to $3,000/mo (Substack 10%)', sub: fmtMoney(state.mrr), kw: 'substack mrr paid revenue 10%', run: function () { state.mrr = state.mrr > 0 ? 0 : 3000; } },
+          { group: 'Pages', label: 'Open Substack 10% Break-Even Calculator', sub: '/substack-calculator/', kw: 'substack calculator break even', run: function () { location.href = ['', 'substack-calculator', ''].join('/'); } }
+        );
+        return list;
+      }
+
+      function renderCmd(q) {
+        var s = String(q || '').trim().toLowerCase();
+        var all = buildCmdActions();
+        var custom = [];
+        var m = s.match(/^(\d+(?:\.\d+)?)\s*(k)?$/);
+        if (m) {
+          var v = parseFloat(m[1]);
+          if (m[2] === 'k' || v <= 250) v = Math.round(v * 1000);
+          v = Math.max(MIN_SUBS, Math.min(MAX_SUBS, Math.round(v)));
+          custom.push({ group: 'Direct Jump', label: 'Jump to ' + v.toLocaleString('en-US') + ' subscribers', sub: 'Enter', kw: s, run: function () { state.subs = v; } });
+        }
+        var matched = s ? all.filter(function (x) { return (x.label + ' ' + x.kw + ' ' + x.group).toLowerCase().indexOf(s) !== -1; }) : all.slice(0, 12);
+        cmdItems = custom.concat(matched).slice(0, 14);
+        if (cmdIdx >= cmdItems.length) cmdIdx = 0;
+        if (!cmdItems.length) {
+          els.cmdResults.innerHTML = '<div style="padding:18px;text-align:center;font-size:12px;color:var(--text-faint);">No commands matched. Try beehiiv, 50k, bloat, or substack.</div>';
+          els.cmdStatus.textContent = '0 matches';
+          return;
+        }
+        var html = '', lastG = '';
+        cmdItems.forEach(function (it, i) {
+          if (it.group !== lastG) { html += '<div class="cmd-group-label">' + it.group + '</div>'; lastG = it.group; }
+          html += '<button type="button" class="cmd-item' + (i === cmdIdx ? ' active' : '') + '" data-cidx="' + i + '"><span>' + it.label + '</span><span class="cmd-item-sub">' + it.sub + '</span></button>';
+        });
+        els.cmdResults.innerHTML = html;
+        els.cmdStatus.textContent = cmdItems.length + ' actions ready';
+        els.cmdResults.querySelectorAll('.cmd-item').forEach(function (b) {
+          b.addEventListener('click', function () { execCmd(Number(b.getAttribute('data-cidx'))); });
+        });
+      }
+
+      function execCmd(i) {
+        var it = cmdItems[i];
+        if (!it) return;
+        it.run();
+        closeCmd();
+        render();
+        pingInteract('cmd_palette');
+      }
+      function openCmd() {
+        cmdOpen = true; cmdIdx = 0;
+        els.cmdBackdrop.classList.add('open');
+        els.cmdInput.value = '';
+        renderCmd('');
+        requestAnimationFrame(function () { els.cmdInput.focus(); });
+      }
+      function closeCmd() { cmdOpen = false; els.cmdBackdrop.classList.remove('open'); }
+      window.__openTierCmd = openCmd;
+
+      els.cmdBackdrop.addEventListener('click', function (e) { if (e.target === els.cmdBackdrop) closeCmd(); });
+      els.cmdInput.addEventListener('input', function () { cmdIdx = 0; renderCmd(els.cmdInput.value); });
+      els.cmdInput.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); cmdIdx = (cmdIdx + 1) % Math.max(1, cmdItems.length); renderCmd(els.cmdInput.value); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIdx = (cmdIdx - 1 + cmdItems.length) % Math.max(1, cmdItems.length); renderCmd(els.cmdInput.value); }
+        else if (e.key === 'Enter') { e.preventDefault(); execCmd(cmdIdx); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeCmd(); }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          cmdOpen ? closeCmd() : openCmd();
+          return;
+        }
+        if (cmdOpen) return;
+        var tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.key === '/') { e.preventDefault(); openCmd(); }
+        else if (e.key.toLowerCase() === 'a') { state.billing = state.billing === 'annual' ? 'monthly' : 'annual'; render(); }
+      });
+
+      window.addEventListener('mailtierlab:theme', render);
+      render();
+    })();
+  </script>
+</BaseLayout>

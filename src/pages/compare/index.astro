@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COMPARISONS } from '../../data/comparisons';
+
+const pageTitle = 'ESP Pricing Comparisons (2026): 10 Matchups | MailTierLab';
+const pageDesc =
+  '10 head-to-head 2026 email platform cost comparisons from 1k to 100k subs: beehiiv vs Substack, Mailchimp vs MailerLite, Ghost, Kit, Klaviyo & Brevo.';
+const canonical = 'https://mailtierlab.com/compare/';
+
+const hubFaqs = [
+  {
+    q: 'Which head-to-head ESP switch produces the fastest cash payback in 2026?',
+    a: 'Two migrations deliver immediate 4-to-5-figure annual savings: leaving Substack’s 10% platform fee for beehiiv Scale ($3,768/yr saved at 10k subs / 5% paid; $43,380/yr saved at 100k subs) and leaving Mailchimp Standard’s 18% unsubscribed bloat for Brevo ($3,396/yr saved at 25k weekly senders) or Kit ($1,380/yr saved at 10k).',
+  },
+  {
+    q: 'Why do MailTierLab comparisons model 3-year Total Cost of Ownership (TCO)?',
+    a: 'First-month sticker prices hide annual discount differences (0% on Mailchimp/Klaviyo vs 10%–20% on beehiiv, Kit, MailerLite, Brevo, and Ghost), unsubscribed contact bloat (+18%), and revenue taxes (Substack 10%). Modeling 36 months exposes the true $1,692 to $130,000+ cash gap.',
+  },
+  {
+    q: 'Are there cases where Mailchimp or Klaviyo still wins a head-to-head comparison?',
+    a: 'Yes for Klaviyo: Shopify and WooCommerce brands generating $30,000+/mo in store sales routinely recover 10x to 30x Klaviyo’s monthly fee through real-time cart, browse, and predictive replenishment flows. Mailchimp rarely wins on pure price or automation against 2026 peers.',
+  },
+  {
+    q: 'How do I test my exact subscriber count across two platforms?',
+    a: 'Open any comparison audit below for the 1,000-to-100,000 cost ladder, or launch the interactive MailTierLab calculator at /?subs=25000 to slide from 1,000 to 100,000 active subscribers with real-time bloat and send-cap modeling.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mailtierlab.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Compare ESPs', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 Email Platform Head-to-Head Cost Audits',
+    url: canonical,
+    numberOfItems: COMPARISONS.length,
+    itemListElement: COMPARISONS.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.headline,
+      url: `https://mailtierlab.com/compare/${c.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: hubFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} canonical={canonical} jsonLd={jsonLd}>
+  <article class="obs-shell">
+    <nav aria-label="Breadcrumb" class="obs-crumb">
+      <a href="/">Calculator</a>
+      <span>/</span>
+      <span aria-current="page">Compare ESPs</span>
+    </nav>
+
+    <header class="obs-hero">
+      <p class="obs-kicker">Q4 2026 Head-to-Head Rate Comparisons · {COMPARISONS.length} Matchups · 3-Year TCO Math</p>
+      <h1>Email Platform Head-to-Head Cost Comparisons (2026)</h1>
+      <p class="obs-lead">
+        Verified directly across 1,000 to 100,000 subscribers with real 2026 billing traps included: every matchup below shows the exact 6-tier monthly and annual ladder, 36-month Total Cost of Ownership math, hidden overage surcharges, and explicit walk-away rules.
+      </p>
+      <div class="obs-cta-row">
+        <a href="/?subs=10000" class="obs-btn-primary">Run Custom Live Matrix →</a>
+        <a href="/api/go?p=beehiiv" rel="sponsored nofollow noopener" target="_blank" class="obs-btn-emerald">Top Pick: beehiiv (0% Cut) ↗</a>
+        <a href="/substack-calculator/" class="obs-btn-ghost">Substack 10% Break-Even</a>
+      </div>
+    </header>
+
+    <section class="obs-panel">
+      <h2>2026 Head-to-Head Summary Matrix (3-Year TCO Proof)</h2>
+      <div class="table-wrap">
+        <table class="obs-table">
+          <thead>
+            <tr>
+              <th>Matchup</th>
+              <th>Benchmark Tier</th>
+              <th>Platform A (3-Yr)</th>
+              <th>Platform B (3-Yr)</th>
+              <th>3-Yr Cash Delta</th>
+              <th>Decisive Verdict</th>
+              <th>Audit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARISONS.map((c) => (
+              <tr>
+                <td class="strong"><a href={`/compare/${c.slug}/`}>{c.aName} vs {c.bName}</a></td>
+                <td class="mono">{c.tco3Yr.subs.toLocaleString('en-US')} subs</td>
+                <td class="mono">${c.tco3Yr.aTotalUsd.toLocaleString('en-US')}</td>
+                <td class="mono">${c.tco3Yr.bTotalUsd.toLocaleString('en-US')}</td>
+                <td class="mono emerald">${c.tco3Yr.savingsUsd.toLocaleString('en-US')}</td>
+                <td>{c.overallWinnerName}</td>
+                <td><a class="obs-inline-link" href={`/compare/${c.slug}/`}>Open Audit →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="obs-grid">
+      {COMPARISONS.map((c) => (
+        <div class="obs-card">
+          <div>
+            <div class="obs-card-top">
+              <span class="mono obs-badge">3-Yr Delta: ${c.tco3Yr.savingsUsd.toLocaleString('en-US')}</span>
+              <span class="mono muted">{c.tco3Yr.subs.toLocaleString('en-US')} subs</span>
+            </div>
+            <h3><a href={`/compare/${c.slug}/`}>{c.aName} vs {c.bName}</a></h3>
+            <p class="obs-muted">{c.firstThreeLinesProof.slice(0, 195)}...</p>
+          </div>
+          <div class="obs-card-links">
+            <a href={`/compare/${c.slug}/`} class="obs-inline-link">Read Full Comparison →</a>
+            <a href={`/?subs=${c.benchmarkSubs}`} class="obs-inline-muted">Simulate {c.benchmarkSubs / 1000}k</a>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="obs-panel">
+      <h2>How We Audit 3-Year Email Platform TCO</h2>
+      <pre class="formula-block"><code>3Yr_TCO = (Base_Annualized_Monthly + Hidden_Bloat_Jump + Platform_Revenue_Cut) × 36 months
+
+Standardized 2026 Assumptions:
+- Weekly baseline cadence = 4 full-list broadcasts/month (daily 20x stress-tested explicitly)
+- Mailchimp unsubscribed &amp; duplicate audience overhead = +18% billable contacts
+- Substack paid conversion benchmark = 5% paid readers at $8/mo gross MRR (10% fee)
+- Annual billing discount applied only where vendor offers published SMB annual pricing</code></pre>
+      <ul class="obs-list">
+        <li><strong>Creators & Paid Newsletters:</strong> Start with <a href="/compare/beehiiv-vs-substack/" class="obs-inline-link">beehiiv vs Substack</a>, <a href="/compare/ghost-vs-substack/" class="obs-inline-link">Ghost vs Substack</a>, <a href="/compare/beehiiv-vs-ghost/" class="obs-inline-link">beehiiv vs Ghost</a>, and <a href="/compare/kit-vs-substack/" class="obs-inline-link">Kit vs Substack</a>.</li>
+        <li><strong>Teams Exiting Mailchimp:</strong> Read <a href="/compare/mailchimp-vs-mailerlite/" class="obs-inline-link">Mailchimp vs MailerLite</a>, <a href="/compare/mailchimp-vs-kit/" class="obs-inline-link">Mailchimp vs Kit</a>, and <a href="/compare/brevo-vs-mailchimp/" class="obs-inline-link">Brevo vs Mailchimp</a>.</li>
+        <li><strong>E-commerce & Value Shoppers:</strong> Compare <a href="/compare/mailchimp-vs-klaviyo/" class="obs-inline-link">Mailchimp vs Klaviyo</a>, <a href="/compare/beehiiv-vs-kit/" class="obs-inline-link">beehiiv vs Kit</a>, and <a href="/compare/mailerlite-vs-kit/" class="obs-inline-link">MailerLite vs Kit</a>.</li>
+      </ul>
+    </section>
+
+    <section class="obs-panel">
+      <h2>When to Skip Marketing ESP Comparisons Altogether</h2>
+      <ul class="obs-list">
+        <li><strong>Skip all {COMPARISONS.length} comparisons if you only send app-triggered transactional emails:</strong> API-first relays like Amazon SES ($0.10/1k sends), Postmark, or Resend cost 85%–95% less than marketing ESPs.</li>
+        <li><strong>Skip low-cost newsletter tools if you need enterprise B2B sales CRM sequences:</strong> HubSpot or Salesforce Marketing Cloud justify higher spend only when tied directly to sales-rep pipelines.</li>
+        <li><strong>Skip self-hosted Ghost or Listmonk unless you have DevOps ownership:</strong> Saving $150/mo means nothing if a misconfigured DMARC or bounce webhook lands your domain on Spamhaus.</li>
+      </ul>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Comparison FAQs</h2>
+      <div class="obs-faq-list">
+        {hubFaqs.map((f) => (
+          <details class="obs-faq" open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .obs-shell { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; color: var(--text-primary, #f7f8f8); overflow-x: clip; }
+  .obs-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-muted, #8a8f98); margin-bottom: 18px; }
+  .obs-crumb a { color: var(--text-secondary, #b8bdc7); text-decoration: none; }
+  .obs-hero { margin-bottom: 26px; }
+  .obs-kicker { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-bright, #818cf8); margin-bottom: 10px; }
+  h1 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 14px; }
+  h2 { font-size: 1.2rem; font-weight: 650; margin-bottom: 12px; }
+  h3 { font-size: 1.02rem; font-weight: 600; margin: 10px 0 8px; }
+  h3 a { color: var(--text-primary, #f7f8f8); text-decoration: none; }
+  h3 a:hover { color: var(--accent-bright, #818cf8); }
+  .obs-lead, .obs-muted { font-size: 14.5px; line-height: 1.65; color: var(--text-secondary, #b8bdc7); }
+  .obs-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .obs-btn-primary { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 8px; background: var(--accent, #5e6ad2); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.45)); }
+  .obs-btn-emerald { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 8px; background: var(--emerald-soft, rgba(110, 231, 183, 0.12)); color: var(--emerald, #6ee7b7); font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--emerald-border, rgba(110, 231, 183, 0.32)); }
+  .obs-btn-ghost { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 8px; background: var(--bg-elevated, rgba(255, 255, 255, 0.03)); color: var(--text-primary, #f7f8f8); font-size: 13px; font-weight: 500; text-decoration: none; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.1)); }
+  .obs-panel { background: var(--bg-panel, rgba(13, 15, 18, 0.86)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.085)); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .obs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .obs-card { background: var(--bg-elevated, rgba(255, 255, 255, 0.024)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.085)); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .obs-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; }
+  .obs-badge { padding: 3px 8px; border-radius: 6px; background: var(--emerald-soft, rgba(110, 231, 183, 0.14)); color: var(--emerald, #6ee7b7); border: 1px solid var(--emerald-border, rgba(110, 231, 183, 0.28)); }
+  .obs-card-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); font-size: 13px; }
+  .obs-inline-link { color: var(--accent-bright, #818cf8); font-weight: 600; text-decoration: none; }
+  .obs-inline-link:hover { text-decoration: underline; }
+  .obs-inline-muted { color: var(--text-muted, #8a8f98); text-decoration: none; font-size: 12.5px; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); border-radius: 10px; }
+  .obs-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+  .obs-table th, .obs-table td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); white-space: nowrap; }
+  .obs-table th { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted, #8a8f98); background: var(--bg-recess, rgba(255, 255, 255, 0.025)); }
+  .obs-table td a { color: var(--text-primary, #f7f8f8); text-decoration: none; }
+  .mono { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; }
+  .strong { font-weight: 600; }
+  .emerald { color: var(--emerald, #6ee7b7); }
+  .muted { color: var(--text-muted, #8a8f98); }
+  .formula-block { margin: 14px 0; padding: 14px 16px; border-radius: 10px; background: var(--bg-code, #0b0d12); border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.24)); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; line-height: 1.65; color: var(--ink-code, #d6dcff); overflow-x: auto; white-space: pre; }
+  .obs-list { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.6; color: var(--text-secondary, #b8bdc7); }
+  .obs-list strong { color: var(--text-primary, #f7f8f8); }
+  .obs-faq-list { display: flex; flex-direction: column; gap: 10px; }
+  .obs-faq { border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.075)); border-radius: 10px; padding: 14px 16px; background: var(--bg-elevated, rgba(255, 255, 255, 0.018)); }
+  .obs-faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .obs-faq p { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--text-secondary, #b8bdc7); }
+  @media (max-width: 640px) { .obs-shell { padding: 20px 14px 48px; } .obs-panel { padding: 16px; } }
+</style>

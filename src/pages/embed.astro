@@ -1,0 +1,361 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const embedFaqs = [
+  {
+    q: 'Does the embedded MailTierLab pricing calculator require an API key or subscription?',
+    a: 'No. Every embed runs 100% browser-locally with zero API keys, zero monthly fees, and zero rate limits. Your readers can slide subscriber counts from 500 to 250,000 directly inside your post.',
+  },
+  {
+    q: 'Will embedding MailTierLab slow down my Ghost, WordPress, or Webflow Core Web Vitals?',
+    a: 'No. The generated iframe snippet uses loading="lazy" and loads a stripped ?embed=1 document without site navigation chrome, headers, or external third-party ad networks.',
+  },
+  {
+    q: 'Can I pre-load a specific subscriber count or billing mode inside the iframe?',
+    a: 'Yes. Append ?embed=1&subs=25000&bill=annual&bloat=18&mrr=4000 to pre-calibrate the exact tier bracket, Mailchimp unsubscribed contact surcharge, and Substack 10% revenue-cut comparison.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'MailTierLab Free Embeddable ESP Pricing Widget',
+    url: `${SITE.url}/embed/`,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (Browser-Based)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Embed Widget', item: `${SITE.url}/embed/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: embedFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Embed Free 2026 ESP Pricing Calculator Widget | MailTierLab"
+  description="Embed the interactive MailTierLab 8-platform ESP pricing ladder or Substack 10% fee calculator on any blog, Notion page, or agency site for free."
+  canonical={`${SITE.url}/embed/`}
+  jsonLd={jsonLd}
+>
+  <div class="obs-shell space-y-8">
+    <nav aria-label="Breadcrumb" class="mono text-[11px] text-[var(--text-faint)] flex items-center gap-2">
+      <a href="/" class="hover:text-[var(--text-primary)] transition">MailTierLab</a>
+      <span>/</span>
+      <span class="text-[var(--accent-bright)]">Embed Widget</span>
+    </nav>
+
+    <header class="space-y-2 max-w-3xl">
+      <span class="obs-badge">Free Iframe Widget · Zero API Key · Zero Paywall</span>
+      <h1 class="hero-h1">Embed MailTierLab Live ESP Pricing Calculator</h1>
+      <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+        Audited for Q4 2026 vendor pricing across 8 major email platforms: add our interactive 500–250,000 subscriber pricing ladder or Substack 10% fee break-even calculator directly inside Ghost, WordPress, Webflow, or Notion. All embeds strip site chrome via <code class="mono text-xs text-[var(--accent-bright)]">?embed=1</code> and ship with <code class="mono text-xs text-[var(--emerald)]">X-Frame-Options</code> unlocked.
+      </p>
+    </header>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Config Controls -->
+      <div class="obs-card lg:col-span-5 space-y-4">
+        <div class="mono text-[11px] uppercase tracking-wider text-[var(--accent-bright)]">1. Choose Widget &amp; Pre-Fill</div>
+
+        <div class="embed-tabs" id="embTabs" role="tablist" aria-label="Select calculator widget">
+          <button type="button" role="tab" aria-selected="true" class="embed-tab active" data-embed-tool="/">
+            8-Platform Pricing Ladder
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="embed-tab" data-embed-tool="/substack-calculator/">
+            Substack 10% Fee Calculator
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label id="embSubsWrap" class="block space-y-1.5 text-xs">
+            <span class="text-[var(--text-secondary)] font-medium">Default Subscribers</span>
+            <select id="embSubs" name="embed_subs" class="w-full h-9 px-3 rounded-lg bg-[var(--bg-recess)] border border-[var(--border-hairline)] text-xs mono text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-bright)]">
+              <option value="1000">1,000</option>
+              <option value="2500">2,500</option>
+              <option value="5000">5,000</option>
+              <option value="10000" selected>10,000</option>
+              <option value="25000">25,000</option>
+              <option value="50000">50,000</option>
+              <option value="100000">100,000</option>
+            </select>
+          </label>
+          <label id="embPaidWrap" class="hidden space-y-1.5 text-xs">
+            <span class="text-[var(--text-secondary)] font-medium">Default Paid Subs</span>
+            <select id="embPaid" name="embed_paid" class="w-full h-9 px-3 rounded-lg bg-[var(--bg-recess)] border border-[var(--border-hairline)] text-xs mono text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-bright)]">
+              <option value="50">50 paid</option>
+              <option value="150">150 paid</option>
+              <option value="400" selected>400 paid</option>
+              <option value="1000">1,000 paid</option>
+              <option value="2500">2,500 paid</option>
+            </select>
+          </label>
+          <label class="block space-y-1.5 text-xs">
+            <span class="text-[var(--text-secondary)] font-medium">Iframe Height (px)</span>
+            <input id="embHeight" name="embed_height" type="number" min="480" max="1400" step="20" value="760" class="w-full h-9 px-3 rounded-lg bg-[var(--bg-recess)] border border-[var(--border-hairline)] text-xs mono text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-bright)]" />
+          </label>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="text-xs text-[var(--text-secondary)] font-medium block">2. Copy HTML Snippet</span>
+          <pre id="embCode" class="overflow-x-auto p-3 rounded-lg bg-[var(--bg-code)] border border-[var(--border-hairline)] mono text-[11px] leading-relaxed text-[var(--emerald)] whitespace-pre-wrap break-all"></pre>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" id="embCopyBtn" class="obs-btn-primary">Copy Embed HTML</button>
+          <span id="embStatus" class="mono text-[11px] text-[var(--emerald)]" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <!-- Live Iframe Preview -->
+      <div class="obs-card lg:col-span-7 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]" id="embPreviewLabel">Live ?embed=1 Preview · 8-Platform Ladder</span>
+          <a id="embOpenLink" href="/?embed=1&subs=10000" target="_blank" rel="noopener" class="mono text-[11px] text-[var(--accent-bright)] hover:underline">
+            Open Raw Embed ↗
+          </a>
+        </div>
+        <div class="rounded-xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+          <iframe
+            id="embPreview"
+            src="/?embed=1&subs=10000"
+            width="100%"
+            height="560"
+            style="border:0;display:block;background:var(--bg-canvas);"
+            title="MailTierLab Live Embed Preview"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="obs-card space-y-4">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">Supported URL Parameters &amp; Pre-Calibration Matrix</h2>
+      <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+        Tailor the embedded calculator to match the exact article you are publishing—for example, pass <code class="mono text-xs text-[var(--accent-bright)]">subs=25000&amp;bloat=18</code> inside a Mailchimp migration tutorial or <code class="mono text-xs text-[var(--accent-bright)]">mrr=5000</code> inside a paid newsletter case study.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="obs-table w-full text-left text-xs">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Accepted Values</th>
+              <th>Default</th>
+              <th>Use Case</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono text-[var(--accent-bright)]">embed</td>
+              <td class="mono">1</td>
+              <td class="mono">0</td>
+              <td>Strips navigation topbar, footer, and directory bands; sets noindex header for clean iframe framing.</td>
+            </tr>
+            <tr>
+              <td class="mono text-[var(--accent-bright)]">theme</td>
+              <td class="mono">dark | light</td>
+              <td class="mono">dark</td>
+              <td>Locks the embedded widget to Obsidian Dark or Precision Porcelain Light to match your host blog.</td>
+            </tr>
+            <tr>
+              <td class="mono text-[var(--accent-bright)]">subs</td>
+              <td class="mono">500 – 250000</td>
+              <td class="mono">10000</td>
+              <td>Sets starting subscriber milestone across all 8 email service providers instantly.</td>
+            </tr>
+            <tr>
+              <td class="mono text-[var(--accent-bright)]">bill</td>
+              <td class="mono">monthly | annual</td>
+              <td class="mono">annual</td>
+              <td>Switches between month-to-month billing and annual prepay discounts (10%–20% savings).</td>
+            </tr>
+            <tr>
+              <td class="mono text-[var(--accent-bright)]">freq</td>
+              <td class="mono">4 | 12 | 20</td>
+              <td class="mono">4</td>
+              <td>Sets monthly send cadence (Weekly 4×, 3×/wk, or Daily 20×) to model Brevo send-volume pricing.</td>
+            </tr>
+            <tr>
+              <td class="mono text-[var(--accent-bright)]">bloat</td>
+              <td class="mono">0 | 18</td>
+              <td class="mono">18</td>
+              <td>Applies 18% unsubscribed-contact surcharge to platforms like Mailchimp that bill inactive contacts.</td>
+            </tr>
+            <tr>
+              <td class="mono text-[var(--accent-bright)]">mrr</td>
+              <td class="mono">0 – 20000</td>
+              <td class="mono">3000</td>
+              <td>Adds monthly paid subscription revenue on the Ladder to model Substack 10% platform fee crossover.</td>
+            </tr>
+            <tr>
+              <td class="mono text-[var(--accent-bright)]">paid</td>
+              <td class="mono">10 – 3000</td>
+              <td class="mono">400</td>
+              <td>Pre-fills paid subscriber count on the Substack 10% Fee Calculator widget.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="obs-card space-y-3">
+        <h2 class="text-base font-semibold text-[var(--text-primary)]">3-Step CMS Installation Checklist</h2>
+        <ul class="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed list-disc pl-5">
+          <li><strong class="text-[var(--text-primary)]">Ghost &amp; WordPress:</strong> Insert a Custom HTML card/block, paste the snippet above, and set iframe height between <span class="mono">720px</span> and <span class="mono">840px</span> for zero internal scrollbars.</li>
+          <li><strong class="text-[var(--text-primary)]">Webflow &amp; Framer:</strong> Drop an Embed element inside a full-width container (<span class="mono">min-width: 320px</span>) and keep <span class="mono">loading="lazy"</span> enabled.</li>
+          <li><strong class="text-[var(--text-primary)]">Notion &amp; Docs:</strong> Type <span class="mono">/embed</span> and paste the raw <span class="mono">https://mailtierlab.com/?embed=1&amp;subs=10000</span> URL directly.</li>
+        </ul>
+        <div class="pt-2 flex flex-wrap gap-2">
+          <a href="/" class="obs-btn-primary">Open Full Pricing Ladder →</a>
+          <a href="/substack-calculator/" class="obs-btn-ghost">Substack 10% Calculator</a>
+          <a href="/compare/mailchimp-vs-kit/" class="obs-btn-ghost">Mailchimp vs Kit</a>
+        </div>
+      </div>
+
+      <div class="obs-card space-y-3">
+        <h2 class="text-base font-semibold text-[var(--text-primary)]">Embed FAQ &amp; Attribution Rules</h2>
+        <div class="space-y-3">
+          {embedFaqs.map((f) => (
+            <details class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recess)] p-3">
+              <summary class="cursor-pointer text-xs font-semibold text-[var(--text-primary)]">{f.q}</summary>
+              <p class="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline define:vars={{ siteUrl: SITE.url }}>
+    (function () {
+      var tabBtns = document.querySelectorAll('#embTabs [data-embed-tool]');
+      var subsWrap = document.getElementById('embSubsWrap');
+      var paidWrap = document.getElementById('embPaidWrap');
+      var subsEl = document.getElementById('embSubs');
+      var paidEl = document.getElementById('embPaid');
+      var heightEl = document.getElementById('embHeight');
+      var codeEl = document.getElementById('embCode');
+      var copyBtn = document.getElementById('embCopyBtn');
+      var statusEl = document.getElementById('embStatus');
+      var previewEl = document.getElementById('embPreview');
+      var previewLabel = document.getElementById('embPreviewLabel');
+      var openLink = document.getElementById('embOpenLink');
+
+      var activeTool = '/';
+
+      function update() {
+        var isSubstack = activeTool !== '/';
+        if (subsWrap) subsWrap.classList.toggle('hidden', isSubstack);
+        if (paidWrap) paidWrap.classList.toggle('hidden', !isSubstack);
+        if (paidWrap && !isSubstack) paidWrap.classList.remove('block');
+        if (paidWrap && isSubstack) paidWrap.classList.add('block');
+
+        tabBtns.forEach(function (b) {
+          var match = b.getAttribute('data-embed-tool') === activeTool;
+          b.classList.toggle('active', match);
+          b.setAttribute('aria-selected', String(match));
+        });
+
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        var themeParam = isLight ? '&theme=light' : '';
+        var h = Math.max(480, Math.min(1400, parseInt(heightEl.value, 10) || 760));
+        var qs = (isSubstack
+          ? '?embed=1&paid=' + encodeURIComponent(paidEl.value || '400')
+          : '?embed=1&subs=' + encodeURIComponent(subsEl.value || '10000')) + themeParam;
+
+        var fullSrc = siteUrl + activeTool + qs;
+        var localSrc = activeTool + qs;
+        var attrUrl = siteUrl + activeTool + '?r=emb1';
+        var iframeTitle = isSubstack
+          ? 'MailTierLab Substack 10% Fee Break-Even Calculator'
+          : 'MailTierLab 2026 8-Platform ESP Pricing Ladder';
+        var anchorText = isSubstack
+          ? 'MailTierLab Substack 10% Fee Calculator'
+          : 'MailTierLab 2026 ESP Pricing Ladder';
+
+        var iframeBg = isLight ? '#F8F9FB' : '#08090A';
+        var iframeBorder = isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.12)';
+        var snippet =
+          '<iframe src="' + fullSrc + '" width="100%" height="' + h + '" style="border:1px solid ' + iframeBorder + ';border-radius:14px;background:' + iframeBg + ';" loading="lazy" title="' + iframeTitle + '"></iframe>\n' +
+          '<p style="font-size:12px;margin-top:6px;">Powered by <a href="' + attrUrl + '" target="_blank" rel="noopener">' + anchorText + '</a></p>';
+
+        codeEl.textContent = snippet;
+        if (previewEl.getAttribute('src') !== localSrc) {
+          previewEl.setAttribute('src', localSrc);
+        }
+        openLink.setAttribute('href', localSrc);
+        if (previewLabel) {
+          previewLabel.textContent = isSubstack
+            ? 'Live ?embed=1 Preview · Substack 10% Calculator'
+            : 'Live ?embed=1 Preview · 8-Platform Ladder';
+        }
+      }
+
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeTool = btn.getAttribute('data-embed-tool') || '/';
+          update();
+        });
+      });
+
+      function fallbackCopyText(value) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = value;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.pointerEvents = 'none';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return Boolean(ok);
+        } catch (e) {
+          return false;
+        }
+      }
+      function safeCopyText(text) {
+        var value = String(text == null ? '' : text);
+        if (!value) return Promise.resolve(false);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(value).then(
+            function () { return true; },
+            function () { return fallbackCopyText(value); }
+          );
+        }
+        return Promise.resolve(fallbackCopyText(value));
+      }
+
+      copyBtn.addEventListener('click', function () {
+        safeCopyText(codeEl.textContent || '').then(function (ok) {
+          if (!ok) return;
+          statusEl.textContent = '✓ Copied to clipboard';
+          setTimeout(function () { statusEl.textContent = ''; }, 2400);
+        });
+      });
+
+      subsEl.addEventListener('change', update);
+      paidEl.addEventListener('change', update);
+      heightEl.addEventListener('input', update);
+      window.addEventListener('mailtierlab:theme', update);
+      update();
+    })();
+  </script>
+</BaseLayout>

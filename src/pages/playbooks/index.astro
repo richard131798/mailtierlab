@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PLAYBOOKS } from '../../data/playbooks';
+
+const pageTitle = 'Email Pricing & Migration Playbooks (2026) | MailTierLab';
+const pageDesc =
+  '4 deep 2026 email cost playbooks: Mailchimp 18% unsubscribed trap, Substack 10% break-even math, zero-drop migration warmup, and Klaviyo suppression.';
+const canonical = 'https://mailtierlab.com/playbooks/';
+
+const hubFaqs = [
+  {
+    q: 'Which playbook produces the fastest cash savings without migrating platforms?',
+    a: 'Start with either the Mailchimp Unsubscribed Contact Trap Playbook (archiving unsubscribes recovers $300–$3,720/yr inside 20 minutes) or the Klaviyo Active Profile Pricing Audit (bulk suppression cuts 25%–40% off Shopify invoices without losing order history).',
+  },
+  {
+    q: 'How long does it take to migrate off Mailchimp or Substack safely?',
+    a: 'Plan 14 days for a full Mailchimp migration using our 20% -> 40% -> 70% -> 100% engagement warmup schedule so Gmail spam complaints stay below 0.10%. Substack Stripe-linked paid migrations preserve 98.5%+ of active credit cards in a single Tuesday cutover.',
+  },
+  {
+    q: 'Are all pricing figures inside these playbooks verified for 2026?',
+    a: 'Yes. Every tier bracket, unsubscribed bloat calculation, Stripe fee model, and annual prepay discount reflects audited Q4 2026 rate cards across all 8 ESPs tracked by MailTierLab.',
+  },
+  {
+    q: 'Where can I plug in my own exact subscriber count and paid MRR?',
+    a: 'Use our main live ESP matrix at /?subs=10000 for subscriber-tier comparisons, or open /substack-calculator/ to model custom paid conversion rates and subscription prices against Substack’s 10% platform tax.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mailtierlab.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Playbooks', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 MailTierLab Cost & Migration Playbooks',
+    url: canonical,
+    numberOfItems: PLAYBOOKS.length,
+    itemListElement: PLAYBOOKS.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: p.headline,
+      url: `https://mailtierlab.com/playbooks/${p.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: hubFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} canonical={canonical} jsonLd={jsonLd}>
+  <article class="obs-shell">
+    <nav aria-label="Breadcrumb" class="obs-crumb">
+      <a href="/">Calculator</a>
+      <span>/</span>
+      <span aria-current="page">Playbooks</span>
+    </nav>
+
+    <header class="obs-hero">
+      <p class="obs-kicker">Q4 2026 Operational Playbooks · 4 Forensic Guides · Copy-Ready Checklists</p>
+      <h1>Email Billing Forensics & Safe Migration Playbooks (2026)</h1>
+      <p class="obs-lead">
+        Built from live 2026 ESP rate cards, real DNS warmup thresholds, and exact Stripe fee math: use these four operator playbooks to eliminate Mailchimp’s 18% unsubscribed contact tax ($420–$3,720/yr), exit Substack’s permanent 10% revenue cut ($1,668–$43,380/yr), cut bloated Klaviyo bills by 25%–40%, and migrate sending domains while keeping Gmail spam complaints under 0.10%.
+      </p>
+      <div class="obs-cta-row">
+        <a href="/?subs=10000" class="obs-btn-primary">Open Live 8-ESP Calculator →</a>
+        <a href="/substack-calculator/" class="obs-btn-ghost">Substack 10% Break-Even Tool</a>
+        <a href="/compare/" class="obs-btn-ghost">Head-to-Head Comparisons</a>
+      </div>
+    </header>
+
+    <section class="obs-panel">
+      <h2>2026 Playbook Index & Expected Cash Recovery</h2>
+      <div class="table-wrap">
+        <table class="obs-table">
+          <thead>
+            <tr>
+              <th>Playbook</th>
+              <th>Primary Target</th>
+              <th>Expected Savings / Outcome</th>
+              <th>Read Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PLAYBOOKS.map((p) => (
+              <tr>
+                <td class="strong"><a href={`/playbooks/${p.slug}/`}>{p.title}</a></td>
+                <td>{p.kicker.split('·')[1]?.trim() || 'Cost Audit'}</td>
+                <td class="mono emerald">{p.targetSavingsLabel}</td>
+                <td class="mono">{p.readTimeMinutes} min</td>
+                <td><a class="obs-inline-link" href={`/playbooks/${p.slug}/`}>Read Playbook →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="obs-grid">
+      {PLAYBOOKS.map((p) => (
+        <div class="obs-card">
+          <div>
+            <div class="obs-card-top">
+              <span class="mono obs-badge">{p.readTimeMinutes} min read</span>
+              <span class="mono emerald">{p.targetSavingsLabel}</span>
+            </div>
+            <h3><a href={`/playbooks/${p.slug}/`}>{p.headline}</a></h3>
+            <p class="obs-muted">{p.firstThreeLinesProof.slice(0, 210)}...</p>
+          </div>
+          <div class="obs-card-links">
+            <a href={`/playbooks/${p.slug}/`} class="obs-inline-link">Open Full Playbook →</a>
+            <a href={p.primaryCtaHref} class="obs-inline-muted">Run Calculator</a>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="obs-panel">
+      <h2>Quick Decision Tree: Which Playbook Should You Execute First?</h2>
+      <pre class="formula-block"><code>IF current_esp == "Mailchimp":
+  -> Run Playbook 01 (Archive Unsubscribes today, save $420-$3,720/yr)
+  -> Then run Playbook 03 (14-Day Zero-Drop Migration off Mailchimp)
+
+IF current_esp == "Substack" AND paid_mrr >= $430/mo:
+  -> Run Playbook 02 (Verify 90-day Notes attribution + Stripe-linked exit to beehiiv/Ghost)
+
+IF current_esp == "Klaviyo" AND active_profiles >= 10,000:
+  -> Run Playbook 04 (Suppress 180d ghosts + step down tier 72h before renewal)</code></pre>
+      <ul class="obs-list">
+        <li><strong>Need raw tier numbers first?</strong> Jump to <a href="/tiers/" class="obs-inline-link">Subscriber Tier Audits (1k–100k)</a>.</li>
+        <li><strong>Deciding between two platforms?</strong> Open <a href="/compare/" class="obs-inline-link">6 Head-to-Head Comparisons</a>.</li>
+        <li><strong>Checking a single vendor’s fine print?</strong> Inspect <a href="/platforms/" class="obs-inline-link">All 8 Platform Pricing Audits</a>.</li>
+      </ul>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Who Should Skip These Operational Playbooks</h2>
+      <ul class="obs-list">
+        <li><strong>Skip optimization playbooks below 500 subscribers:</strong> Focus 100% of your time on content and audience growth until email bills exceed $40/mo.</li>
+        <li><strong>Skip ESP migrations inside 21 days of BFCM or a flagship launch:</strong> Keep sending on your warmed infrastructure until peak sales conclude, then schedule your 14-day transition.</li>
+        <li><strong>Skip manual suppression scripts if you use beehiiv, MailerLite, or Kit:</strong> Those three platforms already exclude unsubscribed contacts from billing automatically.</li>
+      </ul>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Playbook FAQs</h2>
+      <div class="obs-faq-list">
+        {hubFaqs.map((f) => (
+          <details class="obs-faq" open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .obs-shell { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; color: var(--text-primary, #f7f8f8); overflow-x: clip; }
+  .obs-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-muted, #8a8f98); margin-bottom: 18px; }
+  .obs-crumb a { color: var(--text-secondary, #b8bdc7); text-decoration: none; }
+  .obs-hero { margin-bottom: 26px; }
+  .obs-kicker { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-bright, #818cf8); margin-bottom: 10px; }
+  h1 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 14px; }
+  h2 { font-size: 1.2rem; font-weight: 650; margin-bottom: 12px; }
+  h3 { font-size: 1.02rem; font-weight: 600; margin: 10px 0 8px; line-height: 1.35; }
+  h3 a { color: var(--text-primary, #f7f8f8); text-decoration: none; }
+  h3 a:hover { color: var(--accent-bright, #818cf8); }
+  .obs-lead, .obs-muted { font-size: 14px; line-height: 1.65; color: var(--text-secondary, #b8bdc7); }
+  .obs-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .obs-btn-primary { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 8px; background: var(--accent, #5e6ad2); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.45)); }
+  .obs-btn-ghost { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 8px; background: var(--bg-elevated, rgba(255, 255, 255, 0.03)); color: var(--text-primary, #f7f8f8); font-size: 13px; font-weight: 500; text-decoration: none; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.1)); }
+  .obs-panel { background: var(--bg-panel, rgba(13, 15, 18, 0.86)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.085)); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .obs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .obs-card { background: var(--bg-elevated, rgba(255, 255, 255, 0.024)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.085)); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .obs-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; flex-wrap: wrap; }
+  .obs-badge { padding: 3px 8px; border-radius: 6px; background: var(--accent-soft, rgba(129, 140, 248, 0.14)); color: var(--accent-bright, #818cf8); border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.28)); }
+  .obs-card-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); font-size: 13px; }
+  .obs-inline-link { color: var(--accent-bright, #818cf8); font-weight: 600; text-decoration: none; }
+  .obs-inline-link:hover { text-decoration: underline; }
+  .obs-inline-muted { color: var(--text-muted, #8a8f98); text-decoration: none; font-size: 12.5px; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); border-radius: 10px; }
+  .obs-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+  .obs-table th, .obs-table td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); white-space: nowrap; }
+  .obs-table th { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted, #8a8f98); background: var(--bg-recess, rgba(255, 255, 255, 0.025)); }
+  .obs-table td a { color: var(--text-primary, #f7f8f8); text-decoration: none; }
+  .mono { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; }
+  .strong { font-weight: 600; }
+  .emerald { color: var(--emerald, #6ee7b7); }
+  .formula-block { margin: 14px 0; padding: 14px 16px; border-radius: 10px; background: var(--bg-code, #0b0d12); border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.24)); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; line-height: 1.65; color: var(--ink-code, #d6dcff); overflow-x: auto; white-space: pre; }
+  .obs-list { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.6; color: var(--text-secondary, #b8bdc7); }
+  .obs-list strong { color: var(--text-primary, #f7f8f8); }
+  .obs-faq-list { display: flex; flex-direction: column; gap: 10px; }
+  .obs-faq { border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.075)); border-radius: 10px; padding: 14px 16px; background: var(--bg-elevated, rgba(255, 255, 255, 0.018)); }
+  .obs-faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .obs-faq p { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--text-secondary, #b8bdc7); }
+  @media (max-width: 640px) { .obs-shell { padding: 20px 14px 48px; } .obs-panel { padding: 16px; } }
+</style>

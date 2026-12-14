@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const contactLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact ${SITE.name}`,
+  url: `${SITE.url}/contact/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    email: SITE.email,
+  },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How fast does MailTierLab update a changed 2026 email platform price tier?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Verified pricing discrepancies submitted with a live public checkout URL or screenshot are audited within 24 hours and pushed to the pricing ladder engine and MCP endpoints within 48 hours.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can an email platform pay to rank higher or remove a hidden-trap callout?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. MailTierLab accepts $0 for placement, badges, or editorial overrides. Rankings are calculated strictly from deterministic 2026 rate cards and verifiable billing terms.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How do vendors submit an official rate-card revision for verification?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Email desk@mailtierlab.com from an official vendor domain with the public pricing URL, effective date, exact subscriber brackets from 1,000 to 100,000 contacts, and updated send-cap or revenue-share terms.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can journalists, newsletters, or AI apps cite MailTierLab pricing data?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. You may cite our 2026 tables with attribution to mailtierlab.com, embed the calculator via ?embed=1, or query our read-only MCP endpoint at https://mailtierlab.com/mcp (up to 30 requests per minute).',
+      },
+    },
+  ],
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE.url}/contact/` },
+  ],
+};
+
+const correctionTemplate = `{
+  "platform": "mailchimp | beehiiv | kit | klaviyo | mailerlite | brevo | ghost | substack",
+  "planTier": "e.g. Scale / Standard / Creator",
+  "subscriberBracket": 25000,
+  "listedMonthlyUsd": 189,
+  "observedLiveMonthlyUsd": 199,
+  "livePricingUrl": "https://vendor.com/pricing",
+  "auditDate": "2026-12-12"
+}`;
+---
+
+<BaseLayout
+  title={`Contact & Pricing Corrections | ${SITE.name}`}
+  description="Report a 2026 ESP price change, submit vendor rate-card verification, or request press citations. 24-hour audit SLA via desk@mailtierlab.com."
+  jsonLd={[contactLd, faqLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-14 sm:px-6 text-[var(--text-secondary)] space-y-10">
+    <header class="border-b border-[var(--border-hairline)] pb-8 space-y-4">
+      <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-bright)]">
+        Pricing Audit Desk · 24–48 Hour Verification SLA
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
+        Contact {SITE.name} &amp; Report Rate-Card Changes
+      </h1>
+      <p class="text-base leading-relaxed">
+        Email platforms adjust subscriber brackets, send caps, and annual discounts without warning. If you spot a live checkout price that differs from our Q4 2026 tables by even $1/mo, email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-mono text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">{SITE.email}</a>. Every documented rate-card correction is reviewed within <strong class="text-[var(--text-primary)]">24 hours</strong> and deployed site-wide (including our <a href="/" class="text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">Pricing Ladder Engine</a> and read-only MCP API) within <strong class="text-[var(--text-primary)]">48 hours</strong>.
+      </p>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-semibold text-[var(--text-primary)]">1. Direct Routing &amp; Verification SLAs</h2>
+      <p class="text-sm leading-relaxed">
+        Use the subject prefixes below when writing to <code class="text-[var(--accent-bright)]">{SITE.email}</code> so your note bypasses triage and routes straight to the pricing verification queue:
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border-hairline)] bg-[var(--bg-recess)] text-[var(--text-muted)] font-mono text-[11px] uppercase tracking-wider">
+              <th class="px-4 py-3">Inquiry Type</th>
+              <th class="px-4 py-3">Subject Prefix</th>
+              <th class="px-4 py-3">Response SLA</th>
+              <th class="px-4 py-3">Required Verification Proof</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border-hairline)] text-[var(--text-secondary)]">
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Pricing Discrepancy</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">[PRICE-FIX]</td>
+              <td class="px-4 py-3 font-mono text-xs">24 hours</td>
+              <td class="px-4 py-3">Public pricing URL + subscriber bracket + observed USD rate</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Vendor Rate-Card Update</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">[VENDOR-AUDIT]</td>
+              <td class="px-4 py-3 font-mono text-xs">48 hours</td>
+              <td class="px-4 py-3">Official vendor email domain + full 1k–100k public schedule</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Press &amp; Data Citations</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">[PRESS]</td>
+              <td class="px-4 py-3 font-mono text-xs">24 hours</td>
+              <td class="px-4 py-3">Publication name + requested cohort (e.g. 25k or 50k subs)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">MCP / Embed Support</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">[TECH]</td>
+              <td class="px-4 py-3 font-mono text-xs">48 hours</td>
+              <td class="px-4 py-3">Endpoint path (<code>/mcp</code> or <code>?embed=1</code>) + payload</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Privacy / GDPR / CCPA</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">Privacy Data Request</td>
+              <td class="px-4 py-3 font-mono text-xs">14–30 days</td>
+              <td class="px-4 py-3">Email verification per our <a href="/privacy/" class="text-[var(--accent-bright)] underline">Privacy Policy</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-semibold text-[var(--text-primary)]">2. Fast Rate-Card Correction Snippet</h2>
+        <button
+          id="copyCorrectionBtn"
+          type="button"
+          class="obs-btn-primary font-mono text-xs"
+        >
+          Copy JSON Template
+        </button>
+      </div>
+      <p class="text-sm">
+        Paste this snippet into your email to <a href={`mailto:${SITE.email}?subject=%5BPRICE-FIX%5D%202026%20ESP%20Rate%20Update`} class="font-mono text-[var(--accent-bright)] underline">{SITE.email}</a> to accelerate same-day verification. Every valid report is cross-checked directly against live checkout modals in an incognito browser across US billing currency (USD), logged with the exact audit date, and synced simultaneously across our interactive pricing table, tier breakdown pages, and machine-readable JSON-LD / MCP endpoints so both readers and AI assistants receive identical numbers.
+      </p>
+      <pre class="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-code)] p-4 font-mono text-xs leading-relaxed text-[var(--ink-code)]"><code id="correctionCode">{correctionTemplate}</code></pre>
+    </section>
+
+    <section class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-6 space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">3. What We Decline (Who Should Skip Emailing Us)</h2>
+      <p class="text-sm leading-relaxed">
+        Save your outreach team's time—we automatically archive and do not reply to any of the following inquiries:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5 text-sm">
+        <li><strong class="text-[var(--text-primary)]">Paid Ranking Boosts or Sponsored Badges:</strong> No vendor can buy top placement or suppress a documented send-cap or 10% fee callout.</li>
+        <li><strong class="text-[var(--text-primary)]">Link Exchanges &amp; Paid Guest Posts:</strong> We do not publish third-party SEO articles or sell dofollow backlinks.</li>
+        <li><strong class="text-[var(--text-primary)]">End-User ESP Account Billing Support:</strong> {SITE.name} is an independent benchmark tool. For billing disputes with Mailchimp, beehiiv, Kit, or Substack, contact your platform's billing desk directly (see our <a href="/refund/" class="text-[var(--accent-bright)] underline">Disclosure &amp; Refund Policy</a>).</li>
+      </ul>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-semibold text-[var(--text-primary)]">4. Frequently Asked Questions</h2>
+      <div class="grid gap-4">
+        <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-5 space-y-1.5">
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">How fast does MailTierLab update a changed 2026 email platform price tier?</h3>
+          <p class="text-sm">Verified pricing discrepancies submitted with a live public checkout URL or screenshot are audited within 24 hours and pushed to the pricing ladder engine and MCP endpoints within 48 hours.</p>
+        </div>
+        <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-5 space-y-1.5">
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">Can an email platform pay to rank higher or remove a hidden-trap callout?</h3>
+          <p class="text-sm">No. MailTierLab accepts $0 for placement, badges, or editorial overrides. Rankings are calculated strictly from deterministic 2026 rate cards and verifiable billing terms outlined on our <a href="/about/" class="text-[var(--accent-bright)] underline">Methodology page</a>.</p>
+        </div>
+        <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-5 space-y-1.5">
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">How do vendors submit an official rate-card revision for verification?</h3>
+          <p class="text-sm">Email <code class="text-[var(--accent-bright)]">{SITE.email}</code> from an official vendor domain with the public pricing URL, effective date, exact subscriber brackets from 1,000 to 100,000 contacts, and updated send-cap or revenue-share terms.</p>
+        </div>
+        <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-5 space-y-1.5">
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">Can journalists, newsletters, or AI apps cite MailTierLab pricing data?</h3>
+          <p class="text-sm">Yes. Cite our 2026 tables with attribution to <code>mailtierlab.com</code>, link readers to our <a href="/substack-calculator/" class="text-[var(--accent-bright)] underline">Substack 10% Calculator</a> or <a href="/playbooks/" class="text-[var(--accent-bright)] underline">Migration Playbooks</a>, or query our read-only MCP endpoint at <code>POST /mcp</code> (up to 30 requests/minute).</p>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('copyCorrectionBtn');
+      var code = document.getElementById('correctionCode');
+      if (!btn || !code) return;
+      btn.addEventListener('click', function () {
+        var text = code.textContent || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = 'Copied to Clipboard';
+            setTimeout(function () { btn.textContent = 'Copy JSON Template'; }, 1800);
+          });
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

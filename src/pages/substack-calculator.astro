@@ -1,0 +1,822 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmailAuditStrip from '../components/EmailAuditStrip.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { PLATFORM_BY_ID } from '../data/platforms';
+import { SITE } from '../config/site';
+
+const subPlatforms = {
+  beehiiv: PLATFORM_BY_ID.beehiiv,
+  kit: PLATFORM_BY_ID.kit,
+  ghost: PLATFORM_BY_ID.ghost,
+  substack: PLATFORM_BY_ID.substack,
+};
+
+const faqs = [
+  {
+    q: 'How much does Substack actually take from every paid subscriber?',
+    a: 'Substack charges a flat 10% platform fee on gross subscription revenue, plus Stripe payment processing of 2.9% + $0.30 per charge (and an additional 0.7% Stripe Billing fee on recurring invoices in many accounts). On an $8/mo paid subscriber, you lose $0.80 to Substack plus ~$0.53 to Stripe—a 16.6% combined deduction.',
+  },
+  {
+    q: 'What is the exact break-even point to leave Substack for beehiiv or Ghost(Pro)?',
+    a: 'With 10,000 total subscribers on annual billing, beehiiv Scale costs $85/mo and Ghost(Pro) costs $99/mo, both with a 0% platform cut. Substack 10% fee crosses beehiiv at exactly $850/mo gross paid MRR (107 paid members at $8/mo) and crosses Ghost(Pro) at $990/mo (124 paid members at $8/mo).',
+  },
+  {
+    q: 'Does Kit (ConvertKit) charge a transaction fee on paid newsletters?',
+    a: 'Yes. Kit Commerce charges 3.5% + $0.30 per transaction—which is 0.6% higher than raw Stripe (2.9% + $0.30)—on top of your monthly subscriber tier ($99/mo annual at 10,000 subscribers). That still beats Substack 10% cut cleanly once paid MRR exceeds $1,055/mo.',
+  },
+  {
+    q: 'When does staying on Substack still make mathematical sense?',
+    a: 'Stay on Substack only while paid MRR stays below $800/mo AND Substack Notes or Recommendations is driving more than 30% of your net new subscriber acquisition. Once paid MRR passes $1,500/mo, Substack costs $1,800 to $12,000/yr more than flat-rate alternatives.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Substack 10% Fee Break-Even Calculator',
+    url: `${SITE.url}/substack-calculator/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description:
+      'Interactive Substack 10% revenue fee break-even calculator comparing net take-home and annual platform fees against beehiiv, Kit, and Ghost(Pro).',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'MailTierLab', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Substack 10% Calculator', item: `${SITE.url}/substack-calculator/` },
+    ],
+  },
+];
+
+const serializedSub = JSON.stringify(subPlatforms);
+---
+
+<BaseLayout
+  title="Substack 10% Fee Break-Even Calculator (2026) | MailTierLab"
+  description="Calculate Substack 10% + Stripe fees vs beehiiv, Kit, and Ghost(Pro). See your exact break-even paid MRR and 12-month savings crossover chart."
+  jsonLd={jsonLd}
+>
+  <div class="shell">
+    <!-- Breadcrumb + Hero Proof -->
+    <nav aria-label="Breadcrumb" class="mono text-[11px] text-[var(--text-faint)] flex items-center gap-2 embed-hide">
+      <a href="/" class="hover:text-[var(--text-primary)] transition">MailTierLab</a>
+      <span>/</span>
+      <span class="text-[var(--accent-bright)]">Substack 10% Fee Calculator</span>
+    </nav>
+
+    <section class="hero-row" data-track-sec="hero">
+      <div class="hero-title-group">
+        <span class="hero-kicker">Q4 2026 Paid Newsletter Fee Audit · Substack vs beehiiv vs Kit vs Ghost(Pro)</span>
+        <h1 class="hero-h1">Substack 10% Fee Break-Even Calculator</h1>
+        <p class="hero-desc">
+          <strong class="text-[var(--text-primary)]">Example (400 paid members at $8/mo = $3,200/mo MRR on a 10k list, annual):</strong>
+          Substack deducts <span class="mono text-[var(--amber)]">$320/mo ($3,840/yr)</span> in platform fees on top of Stripe processing, whereas beehiiv Scale costs <span class="mono text-[var(--emerald)]">$85/mo ($1,020/yr)</span> and Ghost(Pro) costs <span class="mono text-[var(--emerald)]">$99/mo ($1,188/yr)</span>—leaving <span class="mono text-[var(--emerald)]">$2,652 to $2,820/yr</span> back in your pocket.
+        </p>
+      </div>
+
+      <div class="savings-callout">
+        <div class="savings-meta">
+          <div class="savings-label">
+            <span>Net Annual Savings Leaving Substack</span>
+          </div>
+          <div class="savings-value" id="ssHeroSave">Save $2,820 / yr</div>
+        </div>
+        <div class="savings-sub" id="ssHeroBreak">Break-even @ $850/mo</div>
+      </div>
+    </section>
+
+    <!-- Interactive Control Deck -->
+    <section class="glass-surface control-deck" aria-label="Substack fee controls" data-immersive-stage="true" data-track-sec="tool-workbench">
+      <!-- Paid Members -->
+      <div class="slider-block">
+        <div class="slider-header">
+          <label class="control-label" for="ssPaidSlider">Paid Subscribers</label>
+          <div class="sub-readout-wrap">
+            <input type="text" inputmode="numeric" id="ssPaidInput" name="paid_subs" class="sub-input" value="400" aria-label="Paid subscriber count" />
+            <span class="sub-unit">paid</span>
+          </div>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" id="ssPaidSlider" name="paid_subs_slider" class="precision-slider" min="10" max="3000" step="10" value="400" aria-label="Paid subscribers slider" />
+        </div>
+        <div class="preset-ticks" id="ssPaidTicks">
+          <button type="button" class="preset-tick" data-paid="50">50</button>
+          <button type="button" class="preset-tick" data-paid="150">150</button>
+          <button type="button" class="preset-tick active" data-paid="400">400</button>
+          <button type="button" class="preset-tick" data-paid="1000">1,000</button>
+          <button type="button" class="preset-tick" data-paid="2500">2,500</button>
+        </div>
+      </div>
+
+      <!-- Monthly Price -->
+      <div class="slider-block control-group !border-l-0 lg:!border-l">
+        <div class="slider-header">
+          <label class="control-label" for="ssPriceSlider">Monthly Subscription Price</label>
+          <div class="sub-readout-wrap">
+            <input type="text" inputmode="numeric" id="ssPriceInput" name="sub_price_usd" class="sub-input" value="$8" aria-label="Monthly subscription price" />
+            <span class="sub-unit">/mo</span>
+          </div>
+        </div>
+        <div class="slider-track-wrap">
+          <input type="range" id="ssPriceSlider" name="sub_price_slider" class="precision-slider" min="5" max="50" step="1" value="8" aria-label="Monthly subscription price slider" />
+        </div>
+        <div class="preset-ticks" id="ssPriceTicks">
+          <button type="button" class="preset-tick" data-price="5">$5</button>
+          <button type="button" class="preset-tick active" data-price="8">$8</button>
+          <button type="button" class="preset-tick" data-price="10">$10</button>
+          <button type="button" class="preset-tick" data-price="15">$15</button>
+          <button type="button" class="preset-tick" data-price="25">$25</button>
+        </div>
+      </div>
+
+      <!-- Total Audience Size + Billing -->
+      <div class="control-group">
+        <label class="control-label" for="ssTotalSelect">Total List Size (Free + Paid)</label>
+        <select id="ssTotalSelect" name="total_list_size" class="h-9 px-3 rounded-lg bg-[var(--bg-recess)] border border-[var(--border-hairline)] text-xs mono text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-bright)]">
+          <option value="1000">1,000 total subs</option>
+          <option value="2500">2,500 total subs</option>
+          <option value="5000">5,000 total subs</option>
+          <option value="10000" selected>10,000 total subs</option>
+          <option value="25000">25,000 total subs</option>
+          <option value="50000">50,000 total subs</option>
+          <option value="100000">100,000 total subs</option>
+        </select>
+        <div class="segmented" role="group" aria-label="Platform billing cadence">
+          <button type="button" class="seg-btn" id="ssBillMonthly">Monthly</button>
+          <button type="button" class="seg-btn active" id="ssBillAnnual">Annual</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live KPI Strip -->
+    <section class="kpi-strip">
+      <div class="glass-surface kpi-card">
+        <span class="kpi-label"><span>Gross Paid MRR</span><span class="mono">01</span></span>
+        <span class="kpi-val" id="kpiGrossMrr">$3,200/mo</span>
+        <span class="kpi-sub" id="kpiGrossYr">$38,400 gross annual revenue</span>
+      </div>
+      <div class="glass-surface kpi-card">
+        <span class="kpi-label"><span>Substack 10% Cut Alone</span><span class="mono">02</span></span>
+        <span class="kpi-val amber" id="kpiSubstackCut">$3,840/yr</span>
+        <span class="kpi-sub" id="kpiSubstackStripe">+$2,554/yr Stripe (2.9% + 30c)</span>
+      </div>
+      <div class="glass-surface kpi-card">
+        <span class="kpi-label"><span>Break-Even vs beehiiv</span><span class="mono">03</span></span>
+        <span class="kpi-val accent" id="kpiBreakBeehiiv">$850/mo MRR</span>
+        <span class="kpi-sub" id="kpiBreakSubs">107 paid subs @ $8/mo</span>
+      </div>
+      <div class="glass-surface kpi-card">
+        <span class="kpi-label"><span>Highest Net Take-Home</span><span class="mono">04</span></span>
+        <span class="kpi-val emerald" id="kpiBestNet">beehiiv</span>
+        <span class="kpi-sub" id="kpiBestNetSub">Saves $2,820/yr vs Substack</span>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Comparison Table + Live SVG Crossover Chart -->
+    <section class="workspace-grid" data-track-sec="pricing-slot">
+      <!-- Left: 4-Platform Fee Breakdown Table -->
+      <div class="obs-card space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="mono text-[10.5px] uppercase tracking-wider text-[var(--accent-bright)]">All-In Annual Deduction Ledger</span>
+            <h2 class="text-base font-semibold mt-0.5">Substack vs beehiiv vs Kit vs Ghost(Pro)</h2>
+          </div>
+          <span class="mono text-[11px] text-[var(--text-faint)]">Includes Stripe 2.9% + $0.30/member</span>
+        </div>
+
+        <div class="obs-table-wrap">
+          <table class="obs-table ss-compact-table">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Flat / mo</th>
+                <th>Total Fees / yr</th>
+                <th>Net Keep / yr</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ssTableBody">
+              <!-- Hydrated live -->
+            </tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)] embed-hide no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="ssExportPng" class="obs-btn-primary text-xs">Download 1200×630 PNG Fee Card</button>
+            <button type="button" id="ssCopySummary" class="obs-btn-ghost text-xs">Copy X / Reddit Fee Verdict</button>
+            <button type="button" id="ssCopyLink" class="obs-btn-ghost text-xs">Copy Permalink</button>
+          </div>
+          <span id="ssShareStatus" class="mono text-[11px] text-[var(--emerald)]" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <!-- Right: Live SVG Crossover Chart -->
+      <aside class="glass-surface curve-card">
+        <div class="curve-head">
+          <span class="curve-title">Monthly Platform Fee Crossover Curve</span>
+          <span class="curve-hint">Excludes identical Stripe 2.9%</span>
+        </div>
+        <div class="curve-svg-wrap !h-[230px]">
+          <svg class="curve-svg" id="ssChartSvg" viewBox="0 0 380 220" preserveAspectRatio="none" aria-label="Substack 10 percent fee crossover chart"></svg>
+        </div>
+        <div class="curve-legend" id="ssChartLegend"></div>
+        <p class="text-[11.5px] text-[var(--text-muted)] leading-relaxed border-t border-[var(--border-hairline)] pt-2.5">
+          Substack starts at $0/mo when MRR is $0, then climbs on a permanent 10% diagonal slope. Flat-rate platforms stay horizontal—every dollar past the vertical crossover line is pure savings.
+        </p>
+      </aside>
+    </section>
+
+    <!-- Worked Math + Who Should Skip -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 embed-hide">
+      <div class="obs-card space-y-3">
+        <span class="mono text-[10.5px] uppercase tracking-wider text-[var(--emerald)]">Worked Formula Breakdown</span>
+        <h2 class="text-base font-semibold">Exact Break-Even Formula (2026)</h2>
+        <div class="obs-prose !text-[13.5px]">
+          <p>
+            Because Substack, beehiiv, and Ghost(Pro) all process credit cards via Stripe (<code>2.9% + $0.30</code> per monthly invoice), Stripe fees cancel out in a direct comparison. Your exact break-even paid MRR is simply:
+          </p>
+          <p class="mono text-xs p-3 rounded-lg bg-[var(--bg-code)] border border-[var(--accent-hairline)] text-[var(--emerald)]">
+            Break-Even Paid MRR = Flat Platform Monthly Cost ÷ 0.10
+          </p>
+          <p>
+            At <strong>10,000 total subscribers</strong> (annual billing):
+          </p>
+          <ul>
+            <li><strong>beehiiv Scale ($85/mo):</strong> <code>$85 ÷ 0.10 = $850/mo MRR</code> (107 paid members at $8/mo).</li>
+            <li><strong>Ghost(Pro) ($99/mo):</strong> <code>$99 ÷ 0.10 = $990/mo MRR</code> (124 paid members at $8/mo).</li>
+            <li><strong>Kit Creator ($99/mo + 0.6% delta):</strong> <code>$99 ÷ 0.094 = $1,053/mo MRR</code> (132 paid members at $8/mo).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="obs-skip-box space-y-3">
+        <div class="obs-skip-title mono text-[11px] uppercase tracking-wider font-semibold">
+          When to Leave Substack — And When to Stay
+        </div>
+        <ul class="space-y-2.5 text-[13.5px] list-disc pl-4">
+          <li><strong>Skip Substack immediately if paid MRR exceeds $1,000/mo:</strong> At $3,200/mo MRR you forfeit $3,840/yr in platform fees for zero automations, zero API, and zero native sponsor ad inventory.</li>
+          <li><strong>Skip Substack if SEO or welcome sequences drive your revenue:</strong> Substack strips script control, blocks behavioral drip funnels, and traps your brand inside a shared network feed.</li>
+          <li><strong>Stay on Substack ONLY if paid MRR is under $800/mo</strong> and Substack Notes / Recommendations currently generate more than 30% of your free subscriber growth.</li>
+          <li><strong>Skip Ghost(Pro) if you want automated ad sponsorships:</strong> Pick beehiiv Scale for Ad Network + Boosts + 0% paid cut; pick Ghost(Pro) if you want an open-source CMS and custom editorial design.</li>
+        </ul>
+      </div>
+    </section>
+
+    <EmailAuditStrip context="Substack 10% Break-Even & Migration Checklist" />
+
+    <!-- FAQ -->
+    <section class="obs-card space-y-3 embed-hide" data-track-sec="faq">
+      <span class="mono text-[10.5px] uppercase tracking-wider text-[var(--accent-bright)]">Substack Migration FAQ</span>
+      <h2 class="text-lg font-semibold">Frequently Asked Questions</h2>
+      <div class="divide-y divide-[var(--border-hairline)]">
+        {faqs.map((f) => (
+          <details class="py-3 group">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-4 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-bright)]">
+              <span>{f.q}</span>
+              <span class="mono text-xs text-[var(--text-faint)] group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <div class="embed-hide">
+      <MicroFeedbackBar label="Substack 10% fee calculator" />
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ serializedSub }}>
+    (function () {
+      'use strict';
+      var SUB = JSON.parse(serializedSub);
+      var state = { paidSubs: 400, priceUsd: 8, totalSubs: 10000, billing: 'annual' };
+      try {
+        var sp0 = new URLSearchParams(location.search);
+        var qPaid = parseInt(sp0.get('paid') || '', 10);
+        if (!isNaN(qPaid)) state.paidSubs = Math.max(10, Math.min(5000, qPaid));
+        var qPrice = parseInt(sp0.get('price') || '', 10);
+        if (!isNaN(qPrice)) state.priceUsd = Math.max(5, Math.min(50, qPrice));
+        var qTotal = parseInt(sp0.get('total') || '', 10);
+        if (!isNaN(qTotal) && [1000, 2500, 5000, 10000, 25000, 50000, 100000].indexOf(qTotal) !== -1) state.totalSubs = qTotal;
+        var qBill = sp0.get('bill');
+        if (qBill === 'monthly' || qBill === 'annual') state.billing = qBill;
+      } catch (e) {}
+
+      function goUrl(slug) {
+        var base = ['', 'api', 'go'].join('/');
+        var sid = window.__sid || '';
+        var ref = window.__ref || '';
+        var qs = '?p=' + encodeURIComponent(slug) + '&pos=substack_calc';
+        if (sid) qs += '&sid=' + encodeURIComponent(sid);
+        if (ref) qs += '&attr=' + encodeURIComponent(ref);
+        return base + qs;
+      }
+
+      function pingInteract(meta) {
+        try {
+          if (window.__isAdm || sessionStorage.getItem('_ev_tool')) return;
+          sessionStorage.setItem('_ev_tool', '1');
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'tool_interact', path: location.pathname, meta: String(meta || 'substack_calc').slice(0, 60) })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      function lookup(brackets, subs) {
+        for (var i = 0; i < brackets.length; i++) {
+          if (subs <= brackets[i].maxSubs) return brackets[i].monthlyUsd;
+        }
+        return brackets[brackets.length - 1].monthlyUsd;
+      }
+
+      function flatMonthly(spec, totalSubs) {
+        var raw = lookup(spec.brackets, totalSubs);
+        var mult = state.billing === 'annual' && spec.annualDiscountPct > 0 ? 1 - spec.annualDiscountPct / 100 : 1;
+        return Math.round(raw * mult);
+      }
+
+      function fmt(v) { return '$' + Math.round(v).toLocaleString('en-US'); }
+
+      var els = {
+        paidSlider: document.getElementById('ssPaidSlider'),
+        paidInput: document.getElementById('ssPaidInput'),
+        paidTicks: document.getElementById('ssPaidTicks'),
+        priceSlider: document.getElementById('ssPriceSlider'),
+        priceInput: document.getElementById('ssPriceInput'),
+        priceTicks: document.getElementById('ssPriceTicks'),
+        totalSelect: document.getElementById('ssTotalSelect'),
+        billMonthly: document.getElementById('ssBillMonthly'),
+        billAnnual: document.getElementById('ssBillAnnual'),
+        heroSave: document.getElementById('ssHeroSave'),
+        heroBreak: document.getElementById('ssHeroBreak'),
+        kpiGrossMrr: document.getElementById('kpiGrossMrr'),
+        kpiGrossYr: document.getElementById('kpiGrossYr'),
+        kpiSubstackCut: document.getElementById('kpiSubstackCut'),
+        kpiSubstackStripe: document.getElementById('kpiSubstackStripe'),
+        kpiBreakBeehiiv: document.getElementById('kpiBreakBeehiiv'),
+        kpiBreakSubs: document.getElementById('kpiBreakSubs'),
+        kpiBestNet: document.getElementById('kpiBestNet'),
+        kpiBestNetSub: document.getElementById('kpiBestNetSub'),
+        tableBody: document.getElementById('ssTableBody'),
+        chartSvg: document.getElementById('ssChartSvg'),
+        chartLegend: document.getElementById('ssChartLegend')
+      };
+
+      var lastCalc = null;
+
+      function render() {
+        var effectiveTotal = Math.max(state.totalSubs, state.paidSubs);
+        var grossMrr = state.paidSubs * state.priceUsd;
+        var grossYr = grossMrr * 12;
+        var stripeMo = grossMrr * 0.029 + state.paidSubs * 0.3;
+        var stripeYr = stripeMo * 12;
+
+        // Sync inputs
+        els.paidSlider.value = String(state.paidSubs);
+        els.paidSlider.style.setProperty('--pct', (((state.paidSubs - 10) / (3000 - 10)) * 100) + '%');
+        if (document.activeElement !== els.paidInput) els.paidInput.value = state.paidSubs.toLocaleString('en-US');
+
+        els.priceSlider.value = String(state.priceUsd);
+        els.priceSlider.style.setProperty('--pct', (((state.priceUsd - 5) / (50 - 5)) * 100) + '%');
+        if (document.activeElement !== els.priceInput) els.priceInput.value = '$' + state.priceUsd;
+
+        els.paidTicks.querySelectorAll('.preset-tick').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-paid')) === state.paidSubs);
+        });
+        els.priceTicks.querySelectorAll('.preset-tick').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-price')) === state.priceUsd);
+        });
+        els.billMonthly.classList.toggle('active', state.billing === 'monthly');
+        els.billAnnual.classList.toggle('active', state.billing === 'annual');
+
+        var specs = [SUB.substack, SUB.beehiiv, SUB.ghost, SUB.kit];
+        var rows = specs.map(function (sp) {
+          var flatMo = sp.id === 'substack' ? 0 : flatMonthly(sp, effectiveTotal);
+          var cutMo = (grossMrr * sp.paidRevCutPct) / 100;
+          var cutYr = cutMo * 12;
+          var varMo = cutMo + stripeMo;
+          var totalMo = flatMo + varMo;
+          var totalYr = totalMo * 12;
+          var netYr = Math.max(0, grossYr - totalYr);
+          return { sp: sp, flatMo: flatMo, cutMo: cutMo, cutYr: cutYr, varMo: varMo, totalMo: totalMo, totalYr: totalYr, netYr: netYr };
+        });
+
+        var ssRow = rows.find(function (r) { return r.sp.id === 'substack'; });
+        var bhRow = rows.find(function (r) { return r.sp.id === 'beehiiv'; });
+        var sortedRows = rows.slice().sort(function (a, b) { return a.totalYr - b.totalYr; });
+        var bestRow = sortedRows[0];
+        var saveVsSs = Math.round(ssRow.totalYr - bestRow.totalYr);
+        var breakMrrBh = Math.round(bhRow.flatMo / 0.1);
+        var breakSubsBh = Math.ceil(breakMrrBh / state.priceUsd);
+
+        lastCalc = {
+          effectiveTotal: effectiveTotal,
+          grossMrr: grossMrr,
+          grossYr: grossYr,
+          stripeYr: stripeYr,
+          rows: rows,
+          sortedRows: sortedRows,
+          ssRow: ssRow,
+          bestRow: bestRow,
+          saveVsSs: saveVsSs,
+          breakMrrBh: breakMrrBh
+        };
+
+        els.heroSave.textContent = saveVsSs > 0 ? 'Save ' + fmt(saveVsSs) + ' / yr' : 'Stay on Substack';
+        els.heroBreak.textContent = 'Break-even @ ' + fmt(breakMrrBh) + '/mo';
+
+        els.kpiGrossMrr.textContent = fmt(grossMrr) + '/mo';
+        els.kpiGrossYr.textContent = fmt(grossYr) + ' gross annual revenue';
+        els.kpiSubstackCut.textContent = fmt(ssRow.cutYr) + '/yr';
+        els.kpiSubstackStripe.textContent = '+' + fmt(stripeYr) + '/yr Stripe (2.9% + 30c)';
+        els.kpiBreakBeehiiv.textContent = fmt(breakMrrBh) + '/mo MRR';
+        els.kpiBreakSubs.textContent = breakSubsBh.toLocaleString('en-US') + ' paid subs @ $' + state.priceUsd + '/mo';
+        els.kpiBestNet.textContent = bestRow.sp.name;
+        els.kpiBestNetSub.textContent = saveVsSs > 0 ? 'Saves ' + fmt(saveVsSs) + '/yr vs Substack' : 'Lowest fees at current MRR';
+
+        els.tableBody.innerHTML = sortedRows.map(function (r, idx) {
+          var deltaYr = Math.round(ssRow.totalYr - r.totalYr);
+          var feeSub = 'Stripe ' + fmt(stripeYr) + ' + ' + (r.cutYr > 0 ? fmt(r.cutYr) + ' cut' : '$0 cut');
+          var netSub = r.sp.id === 'substack'
+            ? '<span class="ss-cell-sub amber">10% cut baseline</span>'
+            : (deltaYr > 0
+              ? '<span class="ss-cell-sub emerald">Save ' + fmt(deltaYr) + '/yr</span>'
+              : '<span class="ss-cell-sub">+' + fmt(Math.abs(deltaYr)) + '/yr vs SS</span>');
+          var ctaLabel = r.sp.id === 'substack'
+            ? 'Fee Terms →'
+            : (deltaYr > 0 ? 'Save ' + fmt(deltaYr) + '/yr →' : 'Inspect →');
+          return (
+            '<tr>' +
+              '<td class="font-semibold text-[var(--text-primary)] whitespace-nowrap">' +
+                '<span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:' + r.sp.color + '"></span>' +
+                r.sp.shortName + (idx === 0 ? ' <span class="best-pill ml-1">Best</span>' : '') +
+              '</td>' +
+              '<td class="mono whitespace-nowrap">' + fmt(r.flatMo) + '/mo</td>' +
+              '<td class="mono text-[var(--text-primary)] whitespace-nowrap">' +
+                fmt(r.totalYr) + '/yr' +
+                '<span class="ss-cell-sub">' + feeSub + '</span>' +
+              '</td>' +
+              '<td class="mono text-[var(--emerald)] whitespace-nowrap">' +
+                fmt(r.netYr) + '/yr' +
+                netSub +
+              '</td>' +
+              '<td class="whitespace-nowrap"><a class="row-cta-inline" href="' + goUrl(r.sp.affiliateSlug) + '" target="_blank" rel="sponsored nofollow noopener" data-go-slug="' + r.sp.affiliateSlug + '">' + ctaLabel + '</a></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        // Render Live SVG Crossover Chart (Monthly Platform Fee excluding common Stripe)
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        var gridStroke = isLight ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.065)';
+        var axisFill = isLight ? '#64748B' : '#585E68';
+        var crossColor = isLight ? '#047857' : '#6EE7B7';
+        var crossLine = isLight ? 'rgba(4,120,87,0.50)' : 'rgba(110,231,183,0.45)';
+        var mrrMarker = isLight ? 'rgba(79,70,229,0.65)' : 'rgba(129,140,248,0.65)';
+
+        var W = 380, H = 220, padL = 44, padR = 14, padT = 16, padB = 26;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        var maxMrr = Math.max(5000, Math.ceil((grossMrr * 1.45) / 1000) * 1000);
+        var maxFee = Math.max(400, Math.ceil((maxMrr * 0.105) / 100) * 100);
+        var xForMrr = function (m) { return padL + (m / maxMrr) * plotW; };
+        var yForFee = function (f) { return padT + plotH - (f / maxFee) * plotH; };
+
+        var svg = '';
+        [0, 0.5, 1].forEach(function (ratio) {
+          var fv = Math.round(maxFee * ratio);
+          var y = yForFee(fv);
+          svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + gridStroke + '" stroke-dasharray="2 3" />';
+          svg += '<text x="' + (padL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="' + axisFill + '" font-family="JetBrains Mono, monospace" font-size="8.5">$' + fv + '</text>';
+        });
+        [0, 0.5, 1].forEach(function (ratio) {
+          var mv = Math.round(maxMrr * ratio);
+          svg += '<text x="' + xForMrr(mv).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="' + axisFill + '" font-family="JetBrains Mono, monospace" font-size="8.5">$' + (mv >= 1000 ? (mv / 1000) + 'k' : mv) + '</text>';
+        });
+
+        rows.forEach(function (r) {
+          var y0 = yForFee(r.flatMo);
+          var y1 = yForFee(r.flatMo + (maxMrr * r.sp.paidRevCutPct) / 100);
+          svg += '<line x1="' + padL + '" y1="' + y0.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y1.toFixed(1) + '" stroke="' + r.sp.color + '" stroke-width="' + (r.sp.id === 'substack' || r.sp.id === 'beehiiv' ? 2.2 : 1.5) + '" stroke-linecap="round" />';
+        });
+
+        // Break-even marker (Substack vs beehiiv)
+        if (breakMrrBh <= maxMrr) {
+          var bx = xForMrr(breakMrrBh), by = yForFee(bhRow.flatMo);
+          svg += '<line x1="' + bx.toFixed(1) + '" y1="' + padT + '" x2="' + bx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="' + crossLine + '" stroke-dasharray="3 3" />';
+          svg += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="4" fill="' + crossColor + '" />';
+          svg += '<text x="' + Math.min(W - 60, bx + 6).toFixed(1) + '" y="' + Math.max(padT + 10, by - 7).toFixed(1) + '" fill="' + crossColor + '" font-family="JetBrains Mono, monospace" font-size="8.5">Crossover ' + fmt(breakMrrBh) + '</text>';
+        }
+
+        // Current MRR vertical marker
+        var cx = xForMrr(Math.min(maxMrr, grossMrr));
+        svg += '<line x1="' + cx.toFixed(1) + '" y1="' + padT + '" x2="' + cx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="' + mrrMarker + '" stroke-width="1.2" />';
+        els.chartSvg.innerHTML = svg;
+
+        els.chartLegend.innerHTML = rows.map(function (r) {
+          return '<span class="legend-item"><span class="legend-swatch" style="background:' + r.sp.color + '"></span>' + r.sp.shortName + '</span>';
+        }).join('');
+      }
+
+      els.totalSelect.value = String(state.totalSubs);
+      els.paidSlider.addEventListener('input', function () { state.paidSubs = Number(els.paidSlider.value); render(); pingInteract('ss_paid_slider'); });
+      els.paidInput.addEventListener('change', function () {
+        var v = parseInt(els.paidInput.value.replace(/[^\d]/g, ''), 10);
+        if (!isNaN(v)) state.paidSubs = Math.max(10, Math.min(5000, v));
+        render();
+        pingInteract('ss_paid_input');
+      });
+      els.paidTicks.querySelectorAll('.preset-tick').forEach(function (b) {
+        b.addEventListener('click', function () { state.paidSubs = Number(b.getAttribute('data-paid')); render(); pingInteract('ss_paid_preset'); });
+      });
+
+      els.priceSlider.addEventListener('input', function () { state.priceUsd = Number(els.priceSlider.value); render(); pingInteract('ss_price_slider'); });
+      els.priceInput.addEventListener('change', function () {
+        var v = parseInt(els.priceInput.value.replace(/[^\d]/g, ''), 10);
+        if (!isNaN(v)) state.priceUsd = Math.max(5, Math.min(50, v));
+        render();
+        pingInteract('ss_price_input');
+      });
+      els.priceTicks.querySelectorAll('.preset-tick').forEach(function (b) {
+        b.addEventListener('click', function () { state.priceUsd = Number(b.getAttribute('data-price')); render(); pingInteract('ss_price_preset'); });
+      });
+
+      els.totalSelect.addEventListener('change', function () { state.totalSubs = Number(els.totalSelect.value); render(); pingInteract('ss_total_select'); });
+      els.billMonthly.addEventListener('click', function () { state.billing = 'monthly'; render(); pingInteract('ss_bill_monthly'); });
+      els.billAnnual.addEventListener('click', function () { state.billing = 'annual'; render(); pingInteract('ss_bill_annual'); });
+
+      var ssShareStatus = document.getElementById('ssShareStatus');
+      var showSsMsg = function (msg) {
+        if (!ssShareStatus) return;
+        ssShareStatus.textContent = msg;
+        clearTimeout(showSsMsg._t);
+        showSsMsg._t = setTimeout(function () { ssShareStatus.textContent = ''; }, 3000);
+      };
+
+      function downloadSubstackPngCard() {
+        if (!lastCalc) return;
+        var canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 630;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        var P = isLight
+          ? {
+              bg: '#F8F9FB',
+              glow0: 'rgba(79, 70, 229, 0.11)',
+              glowMid: 'rgba(180, 83, 9, 0.04)',
+              glow1: 'rgba(248, 249, 251, 0)',
+              frame: 'rgba(15, 23, 42, 0.10)',
+              kicker: '#4F46E5',
+              ink: '#0F172A',
+              sec: '#334155',
+              muted: '#64748B',
+              faint: '#64748B',
+              amberBg: 'rgba(180, 83, 9, 0.07)',
+              amberBorder: 'rgba(180, 83, 9, 0.34)',
+              amber: '#B45309',
+              emBg: 'rgba(4, 120, 87, 0.07)',
+              emBorder: 'rgba(4, 120, 87, 0.32)',
+              em: '#047857',
+              rowBg: '#FFFFFF',
+              rowBorder: 'rgba(15, 23, 42, 0.10)',
+              track: '#E2E8F0',
+              accent: '#4F46E5'
+            }
+          : {
+              bg: '#08090A',
+              glow0: 'rgba(129, 140, 248, 0.22)',
+              glowMid: 'rgba(229, 169, 76, 0.06)',
+              glow1: 'rgba(8, 9, 10, 0)',
+              frame: 'rgba(255,255,255,0.09)',
+              kicker: '#818CF8',
+              ink: '#F7F8F8',
+              sec: '#B8BDC7',
+              muted: '#8A8F98',
+              faint: '#585E68',
+              amberBg: 'rgba(229, 169, 76, 0.09)',
+              amberBorder: 'rgba(229, 169, 76, 0.36)',
+              amber: '#E5A94C',
+              emBg: 'rgba(110, 231, 183, 0.08)',
+              emBorder: 'rgba(110, 231, 183, 0.34)',
+              em: '#6EE7B7',
+              rowBg: 'rgba(255,255,255,0.03)',
+              rowBorder: 'rgba(255,255,255,0.08)',
+              track: 'rgba(255,255,255,0.07)',
+              accent: '#818CF8'
+            };
+
+        ctx.fillStyle = P.bg;
+        ctx.fillRect(0, 0, 1200, 630);
+        var grad = ctx.createRadialGradient(600, 0, 40, 600, 0, 760);
+        grad.addColorStop(0, P.glow0);
+        grad.addColorStop(0.55, P.glowMid);
+        grad.addColorStop(1, P.glow1);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1200, 630);
+
+        // Outer hairline frame
+        ctx.strokeStyle = P.frame;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(24, 24, 1152, 582);
+
+        // Header
+        ctx.fillStyle = P.kicker;
+        ctx.font = '600 14px monospace';
+        ctx.fillText('MAILTIERLAB.COM/SUBSTACK-CALCULATOR/ · 2026 SUBSTACK 10% FEE AUDIT', 56, 62);
+
+        ctx.fillStyle = P.ink;
+        ctx.font = '700 32px sans-serif';
+        ctx.fillText(
+          state.paidSubs.toLocaleString('en-US') + ' Paid Subs @ $' + state.priceUsd + '/mo = ' + fmt(lastCalc.grossMrr) + '/mo Gross MRR',
+          56,
+          106
+        );
+
+        ctx.fillStyle = P.muted;
+        ctx.font = '400 15px monospace';
+        ctx.fillText(
+          'Gross Annual: ' + fmt(lastCalc.grossYr) + '/yr  |  Total List: ' + lastCalc.effectiveTotal.toLocaleString('en-US') + ' subs  |  Billing: ' + (state.billing === 'annual' ? 'Annual' : 'Monthly'),
+          56,
+          136
+        );
+
+        // Two Hero Summary Cards (Amber Substack 10% Tax vs Emerald Net Savings)
+        ctx.fillStyle = P.amberBg;
+        ctx.fillRect(56, 158, 532, 92);
+        ctx.strokeStyle = P.amberBorder;
+        ctx.strokeRect(56, 158, 532, 92);
+        ctx.fillStyle = P.amber;
+        ctx.font = '600 13px monospace';
+        ctx.fillText('SUBSTACK 10% ANNUAL PLATFORM TAX', 76, 184);
+        ctx.font = '700 30px monospace';
+        ctx.fillText(fmt(lastCalc.ssRow.cutYr) + ' / yr', 76, 222);
+        ctx.fillStyle = P.sec;
+        ctx.font = '400 13px monospace';
+        ctx.fillText('+' + fmt(lastCalc.stripeYr) + '/yr Stripe (Total fees: ' + fmt(lastCalc.ssRow.totalYr) + '/yr)', 76, 241);
+
+        ctx.fillStyle = P.emBg;
+        ctx.fillRect(612, 158, 532, 92);
+        ctx.strokeStyle = P.emBorder;
+        ctx.strokeRect(612, 158, 532, 92);
+        ctx.fillStyle = P.em;
+        ctx.font = '600 13px monospace';
+        ctx.fillText('TOP FLAT-RATE ALTERNATIVE (' + lastCalc.bestRow.sp.shortName.toUpperCase() + ')', 632, 184);
+        ctx.font = '700 30px monospace';
+        ctx.fillText(lastCalc.saveVsSs > 0 ? 'Save ' + fmt(lastCalc.saveVsSs) + ' / yr' : 'Stay on Substack', 632, 222);
+        ctx.fillStyle = P.sec;
+        ctx.font = '400 13px monospace';
+        ctx.fillText('Break-even vs beehiiv @ ' + fmt(lastCalc.breakMrrBh) + '/mo Gross MRR', 632, 241);
+
+        // 4-Platform Comparison Rows
+        var maxFeeYr = Math.max(1, Math.max.apply(null, lastCalc.sortedRows.map(function (x) { return x.totalYr; })));
+        ctx.fillStyle = P.faint;
+        ctx.font = '600 12px monospace';
+        ctx.fillText('PLATFORM', 74, 282);
+        ctx.fillText('ANNUAL FEES (INCL. STRIPE)', 310, 282);
+        ctx.textAlign = 'right';
+        ctx.fillText('NET KEEP / YR & SAVINGS VS SUBSTACK', 1126, 282);
+        ctx.textAlign = 'left';
+
+        lastCalc.sortedRows.forEach(function (r, idx) {
+          var y = 300 + idx * 66;
+          var isSs = r.sp.id === 'substack';
+          var deltaYr = Math.round(lastCalc.ssRow.totalYr - r.totalYr);
+          ctx.fillStyle = idx === 0 ? P.emBg : (isSs ? P.amberBg : P.rowBg);
+          ctx.fillRect(56, y, 1088, 54);
+          ctx.strokeStyle = idx === 0 ? P.emBorder : (isSs ? P.amberBorder : P.rowBorder);
+          ctx.strokeRect(56, y, 1088, 54);
+
+          // Dot + Platform Name
+          ctx.fillStyle = r.sp.color;
+          ctx.beginPath();
+          ctx.arc(78, y + 27, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = P.ink;
+          ctx.font = '600 18px sans-serif';
+          ctx.fillText(r.sp.name, 94, y + 25);
+          ctx.fillStyle = P.muted;
+          ctx.font = '400 12px monospace';
+          ctx.fillText('Flat ' + fmt(r.flatMo) + '/mo' + (r.sp.paidRevCutPct > 0 ? ' + ' + r.sp.paidRevCutPct + '% cut' : ' · 0% cut'), 94, y + 43);
+
+          // Bar
+          var barX = 310, barMaxW = 390;
+          var barW = Math.max(10, (r.totalYr / maxFeeYr) * barMaxW);
+          ctx.fillStyle = P.track;
+          ctx.fillRect(barX, y + 14, barMaxW, 11);
+          ctx.fillStyle = isSs ? P.amber : (idx === 0 ? P.em : P.accent);
+          ctx.fillRect(barX, y + 14, barW, 11);
+          ctx.fillStyle = P.sec;
+          ctx.font = '500 13px monospace';
+          ctx.fillText('Total Fees: ' + fmt(r.totalYr) + '/yr', barX, y + 43);
+
+          // Right side: Net Keep + Savings
+          ctx.textAlign = 'right';
+          ctx.fillStyle = P.ink;
+          ctx.font = '600 18px monospace';
+          ctx.fillText(fmt(r.netYr) + '/yr net', 1126, y + 25);
+          ctx.fillStyle = isSs ? P.amber : (deltaYr > 0 ? P.em : P.muted);
+          ctx.font = '600 13px monospace';
+          ctx.fillText(
+            isSs ? 'Substack 10% Baseline' : (deltaYr > 0 ? 'Save ' + fmt(deltaYr) + '/yr vs Substack' : '+' + fmt(Math.abs(deltaYr)) + '/yr vs Substack'),
+            1126,
+            y + 43
+          );
+          ctx.textAlign = 'left';
+        });
+
+        // Footer watermark
+        ctx.fillStyle = P.faint;
+        ctx.font = '400 13px monospace';
+        ctx.fillText('mailtierlab.com/substack-calculator/ · Audited 2026 published USD pricing · Stripe 2.9% + $0.30 modeled identically', 56, 586);
+
+        var a = document.createElement('a');
+        a.download = 'mailtierlab-substack-' + state.paidSubs + '-paid-audit.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showSsMsg('Downloaded 1200×630 PNG Fee Card');
+        pingInteract('ss_export_png');
+      }
+
+      var ssExportPng = document.getElementById('ssExportPng');
+      if (ssExportPng) ssExportPng.addEventListener('click', downloadSubstackPngCard);
+
+      function fallbackCopyText(value) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = value;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.pointerEvents = 'none';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return Boolean(ok);
+        } catch (e) {
+          return false;
+        }
+      }
+      function safeCopyText(text) {
+        var value = String(text == null ? '' : text);
+        if (!value) return Promise.resolve(false);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(value).then(
+            function () { return true; },
+            function () { return fallbackCopyText(value); }
+          );
+        }
+        return Promise.resolve(fallbackCopyText(value));
+      }
+
+      var ssCopyLink = document.getElementById('ssCopyLink');
+      if (ssCopyLink) {
+        ssCopyLink.addEventListener('click', function () {
+          var u = new URL(location.origin + ['', 'substack-calculator', ''].join('/'));
+          u.searchParams.set('paid', String(state.paidSubs));
+          u.searchParams.set('price', String(state.priceUsd));
+          u.searchParams.set('total', String(state.totalSubs));
+          u.searchParams.set('bill', state.billing);
+          safeCopyText(u.toString()).then(function (ok) { if (ok) showSsMsg('Permalink copied'); });
+          pingInteract('ss_copy_link');
+        });
+      }
+      var ssCopySummary = document.getElementById('ssCopySummary');
+      if (ssCopySummary) {
+        ssCopySummary.addEventListener('click', function () {
+          var gm = state.paidSubs * state.priceUsd;
+          var ssCutYr = Math.round(gm * 0.1 * 12);
+          var bhYr = flatMonthly(SUB.beehiiv, Math.max(state.totalSubs, state.paidSubs)) * 12;
+          var diff = Math.max(0, ssCutYr - bhYr);
+          var txt = 'Substack 10% Fee Audit (' + state.paidSubs.toLocaleString('en-US') + ' paid subs @ $' + state.priceUsd + '/mo = ' + fmt(gm) + '/mo MRR): Substack takes ' + fmt(ssCutYr) + '/yr in platform fees vs beehiiv Scale at ' + fmt(bhYr) + '/yr — net savings ' + fmt(diff) + '/yr. Modeled on https://mailtierlab.com/substack-calculator/';
+          safeCopyText(txt).then(function (ok) { if (ok) showSsMsg('Verdict copied for X / Reddit'); });
+          pingInteract('ss_copy_summary');
+        });
+      }
+
+      window.addEventListener('mailtierlab:theme', render);
+      render();
+    })();
+  </script>
+</BaseLayout>

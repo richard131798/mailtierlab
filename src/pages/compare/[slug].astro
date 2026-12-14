@@ -1,0 +1,333 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmailAuditStrip from '../../components/EmailAuditStrip.astro';
+import { COMPARISONS, type ComparisonRecord } from '../../data/comparisons';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((cmp) => ({
+    params: { slug: cmp.slug },
+    props: { cmp },
+  }));
+}
+
+interface Props {
+  cmp: ComparisonRecord;
+}
+
+const { cmp } = Astro.props;
+const canonical = `https://mailtierlab.com/compare/${cmp.slug}/`;
+const otherComparisons = COMPARISONS.filter((c) => c.slug !== cmp.slug);
+const winLower = cmp.overallWinnerName.toLowerCase();
+const winnerIsA =
+  winLower.includes(cmp.aSlug.toLowerCase()) ||
+  winLower.includes(cmp.aName.split(' ')[0].toLowerCase());
+const winnerSlug = winnerIsA ? cmp.aSlug : cmp.bSlug;
+const winnerName = winnerIsA ? cmp.aName : cmp.bName;
+const loserSlug = winnerIsA ? cmp.bSlug : cmp.aSlug;
+const loserName = winnerIsA ? cmp.bName : cmp.aName;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mailtierlab.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Compare ESPs', item: 'https://mailtierlab.com/compare/' },
+      { '@type': 'ListItem', position: 3, name: `${cmp.aName} vs ${cmp.bName}`, item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: cmp.headline,
+    description: cmp.description,
+    datePublished: '2026-04-01',
+    dateModified: '2026-12-12',
+    author: { '@type': 'Organization', name: 'MailTierLab Research' },
+    publisher: { '@type': 'Organization', name: 'MailTierLab', url: 'https://mailtierlab.com' },
+    mainEntityOfPage: canonical,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: cmp.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={cmp.title} description={cmp.description} canonical={canonical} jsonLd={jsonLd}>
+  <article class="obs-shell">
+    <nav aria-label="Breadcrumb" class="obs-crumb">
+      <a href="/">Calculator</a>
+      <span>/</span>
+      <a href="/compare/">Compare ESPs</a>
+      <span>/</span>
+      <span aria-current="page">{cmp.aName} vs {cmp.bName}</span>
+    </nav>
+
+    <header class="obs-hero" data-track-sec="hero">
+      <p class="obs-kicker">Q4 2026 Head-to-Head Rate Comparison · 1,000 to 100,000 Subscribers</p>
+      <h1>{cmp.headline}</h1>
+      <p class="obs-proof">{cmp.firstThreeLinesProof}</p>
+      <p class="obs-lead">{cmp.uniqueIntro}</p>
+
+      <div class="obs-cta-row">
+        <a href={`/api/go?p=${winnerSlug}`} rel="sponsored nofollow noopener" target="_blank" data-go-slug={winnerSlug} class="obs-btn-emerald">
+          Try {winnerName} (Save ${cmp.tco3Yr.savingsUsd.toLocaleString('en-US')}/3yr) ↗
+        </a>
+        <a href={`/?subs=${cmp.benchmarkSubs}`} class="obs-btn-primary">
+          Simulate {cmp.benchmarkSubs.toLocaleString('en-US')} Subs Live →
+        </a>
+        <a href={`/api/go?p=${loserSlug}`} rel="sponsored nofollow noopener" target="_blank" data-go-slug={loserSlug} class="obs-btn-ghost">
+          Verify {loserName} Rates ↗
+        </a>
+      </div>
+    </header>
+
+    <section class="obs-kpi-strip" data-track-sec="pricing-slot">
+      <div class="obs-kpi">
+        <span class="obs-kpi-label">Overall Pick</span>
+        <span class="obs-kpi-val emerald">{cmp.overallWinnerName}</span>
+      </div>
+      <div class="obs-kpi">
+        <span class="obs-kpi-label">3-Year TCO Spread ({cmp.tco3Yr.subs / 1000}k)</span>
+        <span class="obs-kpi-val mono">${cmp.tco3Yr.savingsUsd.toLocaleString('en-US')}</span>
+      </div>
+      <div class="obs-kpi">
+        <span class="obs-kpi-label">{cmp.aName} 3-Yr Spend</span>
+        <span class="obs-kpi-val mono">${cmp.tco3Yr.aTotalUsd.toLocaleString('en-US')}</span>
+      </div>
+      <div class="obs-kpi">
+        <span class="obs-kpi-label">{cmp.bName} 3-Yr Spend</span>
+        <span class="obs-kpi-val mono">${cmp.tco3Yr.bTotalUsd.toLocaleString('en-US')}</span>
+      </div>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Side-by-Side 2026 Tier Cost Ladder (1,000 to 100,000 Subscribers)</h2>
+      <p class="obs-sub">
+        Comparing <strong>{cmp.aName} ({cmp.aPlanLabel})</strong> against <strong>{cmp.bName} ({cmp.bPlanLabel})</strong> across six audited subscriber milestones.
+      </p>
+      <div class="table-wrap">
+        <table class="obs-table">
+          <thead>
+            <tr>
+              <th>Active Subs</th>
+              <th>{cmp.aName} Monthly</th>
+              <th>{cmp.aName} Annual/mo</th>
+              <th>{cmp.bName} Monthly</th>
+              <th>{cmp.bName} Annual/mo</th>
+              <th>Annual Spread</th>
+              <th>Cheaper Pick</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cmp.ladder.map((row) => (
+              <tr>
+                <td class="mono strong">
+                  <a href={`/tiers/${row.subs}-subscribers/`}>{row.label}</a>
+                </td>
+                <td class="mono">${row.aMonthly.toLocaleString('en-US')}/mo</td>
+                <td class={`mono ${row.cheaper === 'a' ? 'emerald' : ''}`}>${row.aAnnualMo.toLocaleString('en-US')}/mo</td>
+                <td class="mono">${row.bMonthly.toLocaleString('en-US')}/mo</td>
+                <td class={`mono ${row.cheaper === 'b' ? 'emerald' : ''}`}>${row.bAnnualMo.toLocaleString('en-US')}/mo</td>
+                <td class="mono amber">${row.annualDiffUsd.toLocaleString('en-US')}/yr</td>
+                <td class="strong">{row.cheaper === 'a' ? cmp.aName : row.cheaper === 'b' ? cmp.bName : 'Tie'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="obs-note-list">
+        {cmp.ladder.map((row) => (
+          <li><strong>{row.label} subscribers:</strong> {row.note}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="obs-panel">
+      <h2>3-Year Total Cost of Ownership (TCO) Proof at {cmp.tco3Yr.subs.toLocaleString('en-US')} Subscribers</h2>
+      <pre class="formula-block"><code>{cmp.tco3Yr.formulaCode}</code></pre>
+      <p class="obs-body">{cmp.tco3Yr.narrative}</p>
+      <p class="obs-body" style="margin-top:10px;">
+        Test different list sizes and annual discounts interactively in the{' '}
+        <a href={`/?subs=${cmp.tco3Yr.subs}`} class="obs-inline-link">MailTierLab Live Calculator</a>
+        {(cmp.aSlug === 'substack' || cmp.bSlug === 'substack') && (
+          <>
+            {' '}or calculate your exact paid-subscriber fee drag with the{' '}
+            <a href="/substack-calculator/" class="obs-inline-link">Substack 10% Break-Even Calculator</a>
+          </>
+        )}
+        .
+      </p>
+    </section>
+
+    <section class="obs-two-col">
+      <div class="obs-panel warn-panel">
+        <h2>Hidden Billing Traps: {cmp.aName}</h2>
+        <ul class="obs-list">
+          {cmp.trapsA.map((t) => <li>{t}</li>)}
+        </ul>
+        <div class="obs-cta-row">
+          <a href={`/platforms/${cmp.aSlug}/`} class="obs-inline-link">Read Full {cmp.aName} Pricing Audit →</a>
+        </div>
+      </div>
+
+      <div class="obs-panel warn-panel">
+        <h2>Hidden Billing Traps: {cmp.bName}</h2>
+        <ul class="obs-list">
+          {cmp.trapsB.map((t) => <li>{t}</li>)}
+        </ul>
+        <div class="obs-cta-row">
+          <a href={`/platforms/${cmp.bSlug}/`} class="obs-inline-link">Read Full {cmp.bName} Pricing Audit →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Bottom Line by List Size & Use Case</h2>
+      <ul class="obs-list">
+        {cmp.winnerBySize.map((w) => (
+          <li><strong>{w.range} -> Pick {w.winner}:</strong> {w.reason}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="obs-panel">
+      <h2>{cmp.workedScenario.heading}</h2>
+      {cmp.workedScenario.paragraphs.map((p) => (
+        <p class="obs-body" style="margin-bottom:12px;">{p}</p>
+      ))}
+      <div class="obs-cta-row">
+        <a href={`/api/go?p=${winnerSlug}`} rel="sponsored nofollow noopener" target="_blank" data-go-slug={winnerSlug} class="obs-btn-primary">
+          Start With {winnerName} (Save ${cmp.tco3Yr.savingsUsd.toLocaleString('en-US')}/3yr) ↗
+        </a>
+        <a href={`/api/go?p=${loserSlug}`} rel="sponsored nofollow noopener" target="_blank" data-go-slug={loserSlug} class="obs-btn-ghost">
+          Verify {loserName} Pricing ↗
+        </a>
+      </div>
+      <p class="mono text-[11px] text-[var(--text-faint)] mt-3">
+        Verified Dec 2026 against public USD self-serve pricing · <a href="/contact/" class="text-[var(--accent-bright)] underline">Report a price change</a>
+      </p>
+    </section>
+
+    <section class="obs-two-col">
+      <div class="obs-panel skip-panel">
+        <h2>When to Skip {cmp.aName}</h2>
+        <ul class="obs-list">
+          {cmp.skipA.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+
+      <div class="obs-panel skip-panel">
+        <h2>When to Skip {cmp.bName}</h2>
+        <ul class="obs-list">
+          {cmp.skipB.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <EmailAuditStrip
+      context={`${cmp.aName} vs ${cmp.bName} 2026 Pricing & Migration Checklist`}
+      heading={`Email Me This ${cmp.aName} vs ${cmp.bName} Breakdown & Migration Checklist`}
+    />
+
+    <section class="obs-panel">
+      <h2>{cmp.aName} vs {cmp.bName} FAQs</h2>
+      <div class="obs-faq-list">
+        {cmp.faqs.map((f) => (
+          <details class="obs-faq" open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Related Audits & Next Comparisons</h2>
+      <div class="obs-link-grid">
+        <div>
+          <h3>Other Comparisons</h3>
+          <ul class="obs-compact-links">
+            {otherComparisons.map((c) => (
+              <li><a href={`/compare/${c.slug}/`}>{c.aName} vs {c.bName}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3>Subscriber Tier Breakdowns</h3>
+          <ul class="obs-compact-links">
+            {cmp.relatedTiers.map((t) => (
+              <li><a href={`/tiers/${t.slug}/`}>{t.label}</a></li>
+            ))}
+            <li><a href="/tiers/">All 6 Subscriber Tiers</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Deep Cost Playbooks</h3>
+          <ul class="obs-compact-links">
+            {cmp.relatedPlaybooks.map((p) => (
+              <li><a href={`/playbooks/${p.slug}/`}>{p.label}</a></li>
+            ))}
+            <li><a href="/platforms/">All 8 Platform Audits</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .obs-shell { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; color: var(--text-primary, #f7f8f8); overflow-x: clip; }
+  .obs-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-muted, #8a8f98); margin-bottom: 18px; }
+  .obs-crumb a { color: var(--text-secondary, #b8bdc7); text-decoration: none; }
+  .obs-hero { margin-bottom: 24px; }
+  .obs-kicker { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-bright, #818cf8); margin-bottom: 10px; }
+  h1 { font-size: clamp(1.65rem, 3.5vw, 2.35rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 14px; }
+  h2 { font-size: 1.18rem; font-weight: 650; margin-bottom: 12px; }
+  h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; }
+  .obs-proof { padding: 14px 16px; border-radius: 10px; background: var(--accent-soft, rgba(129, 140, 248, 0.08)); border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.28)); font-size: 14.5px; line-height: 1.65; margin-bottom: 14px; color: var(--text-primary, #f7f8f8); }
+  .obs-lead, .obs-body { font-size: 14.5px; line-height: 1.7; color: var(--text-secondary, #b8bdc7); }
+  .obs-sub { font-size: 13px; color: var(--text-muted, #8a8f98); margin-bottom: 14px; }
+  .obs-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .obs-btn-primary { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 8px; background: var(--accent, #5e6ad2); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.45)); }
+  .obs-btn-emerald { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 8px; background: var(--emerald-soft, rgba(110, 231, 183, 0.12)); color: var(--emerald, #6ee7b7); font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--emerald-border, rgba(110, 231, 183, 0.32)); }
+  .obs-btn-ghost { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 8px; background: var(--bg-elevated, rgba(255, 255, 255, 0.03)); color: var(--text-primary, #f7f8f8); font-size: 13px; font-weight: 500; text-decoration: none; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.1)); }
+  .obs-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .obs-kpi { background: var(--bg-elevated, rgba(255, 255, 255, 0.025)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.08)); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .obs-kpi-label { font-size: 11.5px; color: var(--text-muted, #8a8f98); }
+  .obs-kpi-val { font-size: 1.15rem; font-weight: 700; }
+  .obs-panel { background: var(--bg-panel, rgba(13, 15, 18, 0.86)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.085)); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .warn-panel { border-color: var(--amber-border, rgba(229, 169, 76, 0.3)); }
+  .skip-panel { border-color: var(--danger-border, rgba(248, 113, 113, 0.28)); }
+  .obs-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 20px; }
+  .obs-two-col .obs-panel { margin-bottom: 0; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); border-radius: 10px; }
+  .obs-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+  .obs-table th, .obs-table td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); white-space: nowrap; }
+  .obs-table th { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted, #8a8f98); background: var(--bg-recess, rgba(255, 255, 255, 0.025)); }
+  .obs-table td a { color: var(--text-primary, #f7f8f8); text-decoration: none; }
+  .obs-inline-link { color: var(--accent-bright, #818cf8); font-weight: 600; text-decoration: none; }
+  .obs-inline-link:hover { text-decoration: underline; }
+  .mono { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; }
+  .strong { font-weight: 600; }
+  .emerald { color: var(--emerald, #6ee7b7); }
+  .amber { color: var(--amber, #e5a94c); }
+  .formula-block { margin: 14px 0; padding: 14px 16px; border-radius: 10px; background: var(--bg-code, #0b0d12); border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.24)); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; line-height: 1.65; color: var(--ink-code, #d6dcff); overflow-x: auto; white-space: pre; }
+  .obs-list, .obs-note-list { margin: 12px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary, #b8bdc7); }
+  .obs-list strong, .obs-note-list strong { color: var(--text-primary, #f7f8f8); }
+  .obs-faq-list { display: flex; flex-direction: column; gap: 10px; }
+  .obs-faq { border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.075)); border-radius: 10px; padding: 14px 16px; background: var(--bg-elevated, rgba(255, 255, 255, 0.018)); }
+  .obs-faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .obs-faq p { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--text-secondary, #b8bdc7); }
+  .obs-link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .obs-compact-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; }
+  .obs-compact-links a { color: var(--accent-bright, #818cf8); text-decoration: none; }
+  .obs-compact-links a:hover { text-decoration: underline; }
+  @media (max-width: 640px) { .obs-shell { padding: 20px 14px 48px; } .obs-panel { padding: 16px; } }
+</style>

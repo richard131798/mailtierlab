@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 12, 2026';
+---
+
+<BaseLayout
+  title={`Affiliate Disclosure & Refund Policy | ${SITE.name}`}
+  description="FTC affiliate disclosure and refund policy for MailTierLab: 100% free tool supported by reader affiliate commissions at zero extra cost."
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed text-[var(--text-secondary)]">
+    <header class="border-b border-[var(--border-hairline)] pb-6 space-y-2">
+      <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-bright)]">FTC 16 CFR Part 255 Disclosure</p>
+      <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+        Affiliate Disclosure &amp; Refund Policy
+      </h1>
+      <p class="font-mono text-xs text-[var(--text-muted)]">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="rounded-xl border border-[var(--accent-hairline)] bg-[var(--bg-panel)] p-5 space-y-2">
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent-bright)]">Plain-English Summary</p>
+      <p class="text-[var(--text-primary)]">
+        {SITE.name} is 100% free to use with no paywalls, direct checkout charges, or subscriptions. We earn affiliate commissions when readers sign up for email platforms through our partner links—at <strong class="text-[var(--accent-bright)]">zero extra cost</strong> to you.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">1. FTC Affiliate &amp; Reader-Support Disclosure</h2>
+      <p>
+        In accordance with the Federal Trade Commission's guidelines (16 CFR Part 255), {SITE.name} discloses that outbound links to email marketing and newsletter platforms (including beehiiv, Kit, MailerLite, Brevo, Klaviyo, Ghost, ActiveCampaign, and Mailchimp) routed through <code>/api/go</code> may contain affiliate referral parameters and are marked with <code>rel="sponsored nofollow"</code>.
+      </p>
+      <p>
+        If you click a partner link and start a paid plan with that vendor, {SITE.name} may receive a referral commission directly from the provider. This commission never increases the price you pay—and in some cases partner links include promotional trial extensions or first-year discounts offered by the vendor.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">2. How Affiliate Links Do (and Do Not) Affect Rankings</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong class="text-[var(--text-primary)]">Strict Mathematical Ranking:</strong> Every platform in the <a href="/" class="text-[var(--accent-bright)] underline">2026 Pricing Ladder Engine</a> is ordered purely by effective monthly cost and verifiable billing rules—never by affiliate payout rate.</li>
+        <li><strong class="text-[var(--text-primary)]">Uncompensated Baselines Included:</strong> We include platforms with no affiliate program or low payouts (such as Substack and Mailchimp) on equal footing so you can audit real break-even math accurately.</li>
+        <li><strong class="text-[var(--text-primary)]">Zero Pay-for-Placement:</strong> No email platform can pay to alter its calculated cost, buy a "Best Value" tag, or hide documented overage traps. See our <a href="/about/" class="text-[var(--accent-bright)] underline">Methodology page</a> for details.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">3. Refund Policy (No Direct Digital Checkout on MailTierLab)</h2>
+      <p>
+        Because {SITE.name} does not sell paid memberships, digital downloads, or software subscriptions directly on {SITE.domain}, <strong class="text-[var(--text-primary)]">no direct charges, recurring billing, or paid checkout refunds apply</strong> to your use of {SITE.name}. You never need to cancel an account with us.
+      </p>
+      <p>
+        If you purchase a paid email marketing plan on a third-party provider's website after clicking a link on {SITE.name}, all billing, upgrades, cancellations, and refund requests are handled solely by that vendor under their published refund terms.
+      </p>
+    </section>
+
+    <section class="space-y-3 border-t border-[var(--border-hairline)] pt-6">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">4. Questions &amp; Disclosure Contact</h2>
+      <p>
+        For questions about our affiliate relationships, rate-card methodology, or editorial independence, email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-mono text-[var(--accent-bright)] underline">{SITE.email}</a>, visit our{' '}
+        <a href="/contact/" class="text-[var(--accent-bright)] underline">Contact page</a>, or review our{' '}
+        <a href="/terms/" class="text-[var(--accent-bright)] underline">Terms of Service</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

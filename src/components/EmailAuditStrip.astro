@@ -1,0 +1,90 @@
+---
+interface Props {
+  context?: string;
+  heading?: string;
+  subtext?: string;
+}
+
+const {
+  context = 'ESP pricing comparison',
+  heading = 'Email Me This Rate Card & Zero-Drop Migration Checklist',
+  subtext = 'One-time email with this page’s audited tier math and a 14-day deliverability warm-up checklist—no recurring newsletter.',
+} = Astro.props;
+
+const uid = `ea_${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<section class="glass-surface p-4 sm:p-5 embed-hide no-print" aria-label="Email rate card and migration checklist" data-track-sec="email-capture">
+  <form id={`form-${uid}`} class="flex flex-col sm:flex-row sm:items-center gap-3" data-email-audit-form data-context={context}>
+    <div class="flex-1 min-w-0">
+      <label for={`input-${uid}`} class="block text-xs sm:text-[13px] font-semibold text-[var(--text-primary)]">
+        {heading}
+      </label>
+      <p class="text-[11.5px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+        {subtext}
+      </p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+      <input
+        id={`input-${uid}`}
+        name="email"
+        type="email"
+        required
+        placeholder="you@company.com"
+        class="flex-1 sm:w-56 h-9 px-3 rounded-lg bg-[var(--bg-recess)] border border-[var(--border-hairline)] text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-bright)]"
+      />
+      <button type="submit" class="obs-btn-primary h-9 whitespace-nowrap">
+        Send Checklist →
+      </button>
+    </div>
+  </form>
+  <p id={`msg-${uid}`} class="hidden mt-2 mono text-[11px]" aria-live="polite"></p>
+</section>
+
+<script is:inline define:vars={{ uid, context }}>
+  (function () {
+    var form = document.getElementById('form-' + uid);
+    var input = document.getElementById('input-' + uid);
+    var msg = document.getElementById('msg-' + uid);
+    if (!form || !input || !msg) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = String(input.value || '').trim();
+      if (!email || email.indexOf('@') === -1) return;
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+      msg.className = 'mt-2 mono text-[11px] text-[var(--text-muted)]';
+      msg.textContent = 'Sending your rate card and migration checklist…';
+      fetch('/api/draft-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          title: 'MailTierLab: ' + context,
+          summary: 'Direct link + Q4 2026 verified pricing breakdown for ' + context + ' (' + location.href + ')',
+          url: location.href,
+          referrer: window.__ref || '',
+          sid: window.__sid || ''
+        })
+      })
+        .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
+        .then(function (data) {
+          if (data && data.ok) {
+            msg.className = 'mt-2 mono text-[11px] text-[var(--emerald)]';
+            msg.textContent = 'Sent to ' + email + '. Check your inbox (and spam folder) within 1 minute.';
+            input.value = '';
+          } else {
+            msg.className = 'mt-2 mono text-[11px] text-[var(--amber)]';
+            msg.textContent = (data && data.error) || 'Could not send email right now. Please try again.';
+          }
+        })
+        .catch(function () {
+          msg.className = 'mt-2 mono text-[11px] text-[var(--amber)]';
+          msg.textContent = 'Network error. Please retry in a moment.';
+        })
+        .finally(function () {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send Checklist →'; }
+        });
+    });
+  })();
+</script>

@@ -1,0 +1,85 @@
+# MailTierLab
+
+> 2026 Email & Newsletter Pricing Ladder Engine — Compare real monthly and annual pricing across Mailchimp, Kit, beehiiv, Klaviyo, Brevo, MailerLite, Substack, and Ghost while exposing hidden unsubscribed-contact bloat, send-cap overages, and the 10% Substack revenue tax.
+
+## 2026 Monthly Sticker Pricing Benchmark (USD/mo, Monthly Billing)
+
+| Platform | Plan Audited | 1,000 subs | 5,000 subs | 10,000 subs | 25,000 subs | 50,000 subs | 100,000 subs | Primary Hidden Trap / Billing Rule |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| **beehiiv** | Scale (Free Launch ≤2.5k) | $49 ($0 Launch) | $69 | $99 | $189 | $279 | $439 | Unlimited sends · 0% cut on paid subs |
+| **MailerLite** | Growing Business | $15 | $39 | $59 | $149 | $289 | $549 | Unlimited sends · Active subscribers only · No native Ad Network |
+| **Kit (ConvertKit)** | Creator | $29 | $79 | $119 | $199 | $379 | $679 | Deduplicated tags · Creator Pro (~+40%) for Sponsor Net · 3.5% Commerce fee |
+| **Brevo** | Starter / Business (4× sends/mo) | $9 | $29 | $49 | $89 | $189 | $359 | Unlimited contacts · Billed by email volume (daily senders pay more) |
+| **Ghost (Pro)** | Creator / Team / Business | $31 | $81 | $124 | $249 | $374 | $624 | Full SEO CMS · 0% cut on paid memberships · No complex drip funnels |
+| **Mailchimp** | Standard | $45 ($20 ≤500) | $100 | $135 | $310 | $450 | $800 | Bills unsubscribed & duplicate contacts (~18% bloat) + 12× send cap overages |
+| **Klaviyo** | Email | $30 | $100 | $150 | $400 | $720 | $1,420 | Automatic tier upgrade on profile spikes + strict 10× monthly send cap |
+| **Substack** | Free + 10% Paid Rev Share | $0 + 10% MRR | $0 + 10% MRR | $0 + 10% MRR | $0 + 10% MRR | $0 + 10% MRR | $0 + 10% MRR | Uncapped 10% cut on paid subscription revenue (+ Stripe 2.9% + $0.30) |
+
+*Audit baseline: Q4 2026 published USD list rates. Annual prepay discounts (where offered): Ghost 20%, Kit 17%, beehiiv 14%, MailerLite 10%, Brevo 10%; Mailchimp and Klaviyo offer 0% standard annual discount.*
+
+## Hidden Cost & Breakeven Formulas
+
+- **Mailchimp Unsubscribed-Contact Bloat Formula**:
+  `billedContacts = activeSubscribers / (1 - unsubscribedFraction)`
+  Example: A 25,000-active-subscriber list with 16% unarchived unsubscribes bills as ~29,762 contacts, pushing Mailchimp Standard from $310/mo to $345–$360/mo before 12× monthly send-cap overage blocks.
+- **Substack 10% Revenue Tax & Breakeven Formula**:
+  `annualSubstackTax = paidSubscribers * monthlyPriceUsd * 12 * 0.10` (excludes Stripe 2.9% + $0.30 charged everywhere).
+  `breakevenPaidSubscribers = flatMonthlyEspPrice / (monthlyPriceUsd * 0.10)`
+  Example: At $8/mo paid subscription pricing, beehiiv Scale ($43/mo billed annually) breaks even at 54 paid readers; at 500 paid readers ($4,000/mo MRR), Substack takes $4,800/yr while beehiiv Scale (10k total list, annual) costs ~$1,044/yr—saving $3,756/yr.
+
+## Core Interactive Tools
+- [2026 ESP Pricing Ladder Engine](https://mailtierlab.com/): Live 500–250,000 subscriber cost simulator with unsubscribed bloat & paid-MRR toggles
+- [Substack 10% Fee Breakeven Calculator](https://mailtierlab.com/substack-calculator/): Model exact annual savings migrating paid newsletters off Substack
+- [Free Embeddable ESP Cost Widget](https://mailtierlab.com/embed/): Copy-paste responsive iframe snippet for blogs and creator resource hubs
+
+## Subscriber Tier Benchmarks
+- [1,000 Subscribers Email Pricing (2026)](https://mailtierlab.com/tiers/1000-subscribers/): Starter tier breakdown across 8 ESPs
+- [5,000 Subscribers Email Pricing (2026)](https://mailtierlab.com/tiers/5000-subscribers/): Growing creator & SMB pricing ladder
+- [10,000 Subscribers Email Pricing (2026)](https://mailtierlab.com/tiers/10000-subscribers/): Mid-tier breakpoint where Mailchimp & Klaviyo diverge
+- [25,000 Subscribers Email Pricing (2026)](https://mailtierlab.com/tiers/25000-subscribers/): Full hidden-bloat & paid-newsletter cost matrix
+- [50,000 Subscribers Email Pricing (2026)](https://mailtierlab.com/tiers/50000-subscribers/): Scale newsletter vs e-commerce ESP cost cliff
+- [100,000 Subscribers Email Pricing (2026)](https://mailtierlab.com/tiers/100000-subscribers/): High-volume six-figure list pricing audit
+
+## Head-to-Head Comparisons
+- [beehiiv vs Substack (2026 Pricing & 10% Fee Math)](https://mailtierlab.com/compare/beehiiv-vs-substack/)
+- [beehiiv vs Kit (ConvertKit) Pricing & Automations](https://mailtierlab.com/compare/beehiiv-vs-kit/)
+- [beehiiv vs Ghost(Pro) (0% Cut Scale vs Open-Source CMS)](https://mailtierlab.com/compare/beehiiv-vs-ghost/)
+- [Ghost vs Substack (0% Fee Membership CMS Math)](https://mailtierlab.com/compare/ghost-vs-substack/)
+- [Kit vs Substack (0.6% Commerce Fee vs 10% Cut Math)](https://mailtierlab.com/compare/kit-vs-substack/)
+- [Mailchimp vs MailerLite (Unsubscribed Bloat vs Active-Only Pricing)](https://mailtierlab.com/compare/mailchimp-vs-mailerlite/)
+- [Mailchimp vs Kit (Unsubscribed Bloat vs Deduplicated Tags)](https://mailtierlab.com/compare/mailchimp-vs-kit/)
+- [Mailchimp vs Klaviyo (E-Commerce Auto-Upgrade Audit)](https://mailtierlab.com/compare/mailchimp-vs-klaviyo/)
+- [MailerLite vs Kit (Creator Flat-Rate Value Audit)](https://mailtierlab.com/compare/mailerlite-vs-kit/)
+- [Brevo vs Mailchimp (Send-Volume vs Contact Bloat)](https://mailtierlab.com/compare/brevo-vs-mailchimp/)
+
+## Platform Rate-Card Profiles
+- [beehiiv Pricing & Limits (2026)](https://mailtierlab.com/platforms/beehiiv/)
+- [Kit (ConvertKit) Pricing & Limits (2026)](https://mailtierlab.com/platforms/kit/)
+- [Mailchimp Pricing & Traps (2026)](https://mailtierlab.com/platforms/mailchimp/)
+- [Klaviyo Pricing & Auto-Upgrades (2026)](https://mailtierlab.com/platforms/klaviyo/)
+- [MailerLite Pricing & Limits (2026)](https://mailtierlab.com/platforms/mailerlite/)
+- [Brevo Pricing & Send-Volume Tiers (2026)](https://mailtierlab.com/platforms/brevo/)
+- [Substack 10% Fee Breakdown (2026)](https://mailtierlab.com/platforms/substack/)
+- [Ghost Pro Pricing & Membership Tiers (2026)](https://mailtierlab.com/platforms/ghost/)
+
+## Migration & Cost-Audit Playbooks
+- [Playbooks Hub](https://mailtierlab.com/playbooks/): Practical ESP cost-reduction and deliverability migration playbooks
+- [Mailchimp Unsubscribed Contact Billing Trap Guide](https://mailtierlab.com/playbooks/mailchimp-unsubscribed-contact-trap/)
+- [Substack 10% Fee Break-Even Migration Guide](https://mailtierlab.com/playbooks/substack-10-percent-fee-break-even/)
+- [Migrating From Mailchimp Without Hurting Deliverability](https://mailtierlab.com/playbooks/migrating-from-mailchimp-without-hurting-deliverability/)
+- [Klaviyo Active Profile Pricing & Auto-Upgrade Audit](https://mailtierlab.com/playbooks/klaviyo-active-profile-pricing-audit/)
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog (ARD 1.0)](https://mailtierlab.com/.well-known/ai-catalog.json): Machine-readable catalog of MailTierLab read-only MCP tools
+- [MCP Server Card (SEP-2127)](https://mailtierlab.com/mcp/server-card): Tool schemas (`calculate_esp_pricing`, `compare_email_platforms`, `calculate_substack_breakeven`)
+- [Read-Only MCP Endpoint](https://mailtierlab.com/mcp): Streamable HTTP JSON-RPC 2.0 endpoint (`tools/list`, `tools/call`)
+
+## Editorial Standards & Policies
+- [About & 2026 Pricing Methodology](https://mailtierlab.com/about/)
+- [Contact & Rate-Card Corrections](https://mailtierlab.com/contact/)
+- [Privacy Policy](https://mailtierlab.com/privacy/)
+- [Terms of Service](https://mailtierlab.com/terms/)
+- [FTC Affiliate Disclosure & Refund Policy](https://mailtierlab.com/refund/)
+
+## Contact
+- Editorial & Pricing Audit Desk: desk@mailtierlab.com

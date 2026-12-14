@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 12, 2026';
+---
+
+<BaseLayout
+  title={`Terms of Service | ${SITE.name}`}
+  description="MailTierLab Terms of Service: informational pricing benchmark disclaimer, affiliate disclosure, MCP fair use, IP rights, and liability cap."
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed text-[var(--text-secondary)]">
+    <header class="border-b border-[var(--border-hairline)] pb-6 space-y-2">
+      <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-bright)]">Legal Agreement</p>
+      <h1 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)]">Terms of Service</h1>
+      <p class="font-mono text-xs text-[var(--text-muted)]">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">1. Acceptance of Terms</h2>
+      <p>
+        By accessing or using {SITE.name} (<strong class="text-[var(--text-primary)]">{SITE.domain}</strong>), embedding our calculators, or querying our read-only MCP endpoints, you agree to these Terms of Service along with our{' '}
+        <a href="/privacy/" class="text-[var(--accent-bright)] underline">Privacy Policy</a> and{' '}
+        <a href="/refund/" class="text-[var(--accent-bright)] underline">Affiliate Disclosure &amp; Refund Policy</a>. If you do not agree, discontinue use of the site immediately.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">2. Free Informational Pricing Benchmark Disclaimer</h2>
+      <p>
+        {SITE.name} provides free, browser-based email marketing pricing calculators, Substack 10% revenue-share simulators, comparison tables, and migration playbooks strictly for <strong class="text-[var(--text-primary)]">informational and budgeting purposes</strong>. We do not provide legal, accounting, tax, or procurement advice.
+      </p>
+      <p>
+        Email service providers frequently update public tiers, contact-counting definitions, overage fees, currency rates, and promotional discounts without prior notice. Although we audit live 2026 rate cards regularly, <strong class="text-[var(--text-primary)]">you are solely responsible for confirming exact live checkout pricing and contract terms on the vendor's official website</strong> before purchasing, upgrading, or migrating a subscriber list.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">3. License Grant, Embeds &amp; Read-Only MCP Fair Use</h2>
+      <p>
+        You are granted a free, non-exclusive, revocable license to use {SITE.name} for personal or internal business evaluation, cite our published benchmark tables with attribution, and embed calculators using our supported <code>?embed=1</code> mode.
+      </p>
+      <p>
+        Automated agents and developer tools may query our read-only Streamable HTTP MCP endpoint (<code>POST /mcp</code>) within published rate limits (currently 30 requests per minute per IP). You may not bulk-scrape, mirror, resell, or repackage {SITE.name} source code, pricing datasets, or UI templates as a competing commercial directory or calculator service.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">4. Affiliate Links &amp; Third-Party Services</h2>
+      <p>
+        {SITE.name} is free to access and reader-supported via affiliate referral links routed through <code>/api/go</code> (marked <code>rel="sponsored nofollow"</code>). We do not sell software subscriptions directly. Any account, subscription, migration, or payment completed on a third-party platform linked from {SITE.domain} is governed exclusively by that vendor's terms of service and refund policy.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">5. Prohibited Conduct &amp; Access Enforcement</h2>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Circumventing rate limits, flooding <code>/mcp</code> or <code>/api/*</code> endpoints, or conducting automated denial-of-service traffic.</li>
+        <li>Submitting fabricated vendor rate-card updates or impersonating an email platform representative.</li>
+        <li>Misrepresenting {SITE.name} estimates as binding vendor price quotes or official provider endorsements.</li>
+      </ul>
+      <p>
+        We reserve the right to rate-limit or block abusive IP addresses or automated clients that violate these terms without prior notice.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        <strong class="text-[var(--text-primary)]">AS IS Disclaimer:</strong> To the maximum extent permitted by applicable law, {SITE.name} is provided <strong class="text-[var(--text-primary)]">AS IS and AS AVAILABLE</strong> without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, accuracy of third-party vendor pricing, or uninterrupted availability.
+      </p>
+      <p>
+        <strong class="text-[var(--text-primary)]">Limitation of Liability:</strong> To the fullest extent permitted by law, neither {SITE.name} nor its operators shall be liable for any indirect, incidental, special, consequential, or punitive damages—including unexpected vendor overage invoices, lost subscription revenue, deliverability drops during list migration, or business interruption. Our total aggregate liability for any claim arising from or relating to these Terms or your use of {SITE.domain} shall not exceed <strong class="text-[var(--text-primary)]">$10.00 USD</strong>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">7. Intellectual Property, Governing Terms &amp; Contact</h2>
+      <p>
+        All original site software, visual design, benchmark commentary, and structured datasets belong to {SITE.name}. Third-party product names and trademarks (including Mailchimp, Kit, beehiiv, Klaviyo, Brevo, MailerLite, Substack, Ghost, and ActiveCampaign) belong strictly to their respective owners and are used for nominative comparative identification only. We may revise these Terms periodically by updating the effective date above. Questions regarding these Terms may be directed to{' '}
+        <a href={`mailto:${SITE.email}`} class="font-mono text-[var(--accent-bright)] underline">{SITE.email}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

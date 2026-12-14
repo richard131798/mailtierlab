@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found (404) | MailTierLab"
+  description="The requested MailTierLab pricing audit page moved or does not exist. Jump back to the 2026 ESP pricing ladder or Substack fee calculator."
+  noindex={true}
+  pageType="404"
+>
+  <section class="obs-shell py-16">
+    <div class="obs-card max-w-2xl mx-auto text-center space-y-5 !p-8">
+      <div class="obs-badge obs-badge-amber mx-auto">HTTP 404 · Route Not Found</div>
+      <h1 class="hero-h1">This Pricing Audit Page Moved</h1>
+      <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+        The URL you requested does not match an active 2026 MailTierLab rate card or comparison. Pick one of our 5 verified entry points below:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left pt-2">
+        <a href="/" class="obs-btn-primary sm:col-span-2 !py-2.5">
+          1. Live 8-Platform ESP Pricing Ladder →
+        </a>
+        <a href="/substack-calculator/" class="obs-btn-ghost justify-between">
+          <span>2. Substack 10% Calculator</span>
+          <span class="mono text-[10px] text-[var(--accent-bright)]">↗</span>
+        </a>
+        <a href="/tiers/" class="obs-btn-ghost justify-between">
+          <span>3. Subscriber Milestone Audits</span>
+          <span class="mono text-[10px] text-[var(--accent-bright)]">↗</span>
+        </a>
+        <a href="/compare/" class="obs-btn-ghost justify-between">
+          <span>4. Head-to-Head Comparisons</span>
+          <span class="mono text-[10px] text-[var(--accent-bright)]">↗</span>
+        </a>
+        <a href="/platforms/" class="obs-btn-ghost justify-between">
+          <span>5. All 8 Platform Rate Cards</span>
+          <span class="mono text-[10px] text-[var(--accent-bright)]">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      try {
+        var n = Number(sessionStorage.getItem('_404_cnt') || '0');
+        if (n >= 5) return;
+        sessionStorage.setItem('_404_cnt', String(n + 1));
+      } catch (e) {}
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ type: 'not_found', path: location.pathname }),
+      }).catch(function () {});
+    })();
+  </script>
+</BaseLayout>

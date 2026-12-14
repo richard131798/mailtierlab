@@ -1,0 +1,300 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmailAuditStrip from '../../components/EmailAuditStrip.astro';
+import { PLATFORM_AUDITS, type PlatformAudit } from '../../data/platformAudits';
+
+export function getStaticPaths() {
+  return PLATFORM_AUDITS.map((platform) => ({
+    params: { slug: platform.slug },
+    props: { platform },
+  }));
+}
+
+interface Props {
+  platform: PlatformAudit;
+}
+
+const { platform } = Astro.props;
+const canonical = `https://mailtierlab.com/platforms/${platform.slug}/`;
+const otherPlatforms = PLATFORM_AUDITS.filter((p) => p.slug !== platform.slug);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mailtierlab.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Platform Audits', item: 'https://mailtierlab.com/platforms/' },
+      { '@type': 'ListItem', position: 3, name: platform.name, item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: platform.headline,
+    description: platform.description,
+    datePublished: '2026-04-01',
+    dateModified: '2026-12-12',
+    author: { '@type': 'Organization', name: 'MailTierLab Research' },
+    publisher: { '@type': 'Organization', name: 'MailTierLab', url: 'https://mailtierlab.com' },
+    mainEntityOfPage: canonical,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: platform.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={platform.title} description={platform.description} canonical={canonical} jsonLd={jsonLd}>
+  <article class="obs-shell">
+    <nav aria-label="Breadcrumb" class="obs-crumb">
+      <a href="/">Calculator</a>
+      <span>/</span>
+      <a href="/platforms/">Platform Audits</a>
+      <span>/</span>
+      <span aria-current="page">{platform.name}</span>
+    </nav>
+
+    <header class="obs-hero">
+      <p class="obs-kicker">Q4 2026 Pricing Audit · {platform.category} · Billing Trap Risk: {platform.trapSeverity}</p>
+      <h1>{platform.headline}</h1>
+      <p class="obs-proof">{platform.firstThreeLinesProof}</p>
+      <p class="obs-lead">{platform.uniqueIntro}</p>
+
+      <div class="obs-cta-row">
+        <a href={`/api/go?p=${platform.slug}`} rel="sponsored nofollow noopener" target="_blank" class="obs-btn-primary">
+          Verify Official {platform.shortName} Pricing ↗
+        </a>
+        <a href="/?subs=10000" class="obs-btn-emerald">
+          Compare {platform.shortName} Live at 10k Subs →
+        </a>
+        {platform.slug === 'substack' ? (
+          <a href="/substack-calculator/" class="obs-btn-ghost">Open Substack 10% Calculator</a>
+        ) : (
+          <a href="/compare/" class="obs-btn-ghost">Head-to-Head Comparisons</a>
+        )}
+      </div>
+    </header>
+
+    <section class="obs-kpi-strip">
+      <div class="obs-kpi">
+        <span class="obs-kpi-label">Billing Unit</span>
+        <span class="obs-kpi-val">{platform.billingUnit}</span>
+      </div>
+      <div class="obs-kpi">
+        <span class="obs-kpi-label">Free Tier Ceiling</span>
+        <span class="obs-kpi-val">{platform.freeTierCeiling}</span>
+      </div>
+      <div class="obs-kpi">
+        <span class="obs-kpi-label">Annual Prepay Discount</span>
+        <span class="obs-kpi-val mono emerald">{platform.annualDiscountLabel}</span>
+      </div>
+      <div class="obs-kpi">
+        <span class="obs-kpi-label">Paid Sub Revenue Cut</span>
+        <span class="obs-kpi-val mono">{platform.paidSubCut}</span>
+      </div>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Complete 2026 {platform.name} Pricing Tier Breakdown (500 to 250,000)</h2>
+      <p class="obs-sub">
+        All published self-serve brackets audited for Q4 2026. Compare monthly sticker cost against annual billing savings and monthly send limits.
+      </p>
+      <div class="table-wrap">
+        <table class="obs-table">
+          <thead>
+            <tr>
+              <th>Subscribers / Tier</th>
+              <th>Plan</th>
+              <th>Monthly</th>
+              <th>Annual / mo</th>
+              <th>12-Mo Total</th>
+              <th>Send Cap</th>
+              <th>Audit Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {platform.tiers.map((row) => (
+              <tr>
+                <td class="mono strong">{row.subsLabel}</td>
+                <td>{row.planName}</td>
+                <td class="mono">{row.monthlyUsd}</td>
+                <td class="mono emerald">{row.annualMonthlyUsd}</td>
+                <td class="mono">{row.annualTotalUsd}</td>
+                <td>{row.sendLimit}</td>
+                <td class="wrap-cell">{row.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="obs-two-col">
+      <div class="obs-panel">
+        <h2>Free-Tier Ceiling & Hard Feature Gates</h2>
+        <ul class="obs-list">
+          {platform.freeTierDetails.map((d) => <li>{d}</li>)}
+        </ul>
+        <div class="obs-cta-row">
+          <a href={`/?subs=1000`} class="obs-inline-link">Model 1,000 Subscribers Live →</a>
+        </div>
+      </div>
+
+      <div class="obs-panel warn-panel">
+        <h2>{platform.overageForensics.heading}</h2>
+        <pre class="formula-block"><code>{platform.overageForensics.formulaCode}</code></pre>
+        <ul class="obs-list">
+          {platform.overageForensics.bullets.map((b) => <li>{b}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="obs-panel">
+      <h2>{platform.workedScenario.heading}</h2>
+      {platform.workedScenario.paragraphs.map((p) => (
+        <p class="obs-body" style="margin-bottom:12px;">{p}</p>
+      ))}
+    </section>
+
+    <section class="obs-panel skip-panel">
+      <h2>When to Skip {platform.name} in 2026</h2>
+      <ul class="obs-list">
+        {platform.whoShouldSkip.map((s) => <li>{s}</li>)}
+      </ul>
+      <p class="mono text-[11px] text-[var(--text-faint)] mt-3">
+        Verified Dec 2026 against public USD self-serve pricing · <a href="/contact/" class="text-[var(--accent-bright)] underline">Report a price change</a>
+      </p>
+    </section>
+
+    <EmailAuditStrip
+      context={`${platform.name} 2026 Rate Card & Cheaper Alternatives`}
+      heading={`Email Me This ${platform.name} Rate Card & Migration Checklist`}
+    />
+
+    <section class="obs-panel">
+      <h2>Best Cheaper Alternatives to {platform.name}</h2>
+      <div class="obs-alt-grid">
+        {platform.alternatives.map((alt) => (
+          <div class="obs-alt-card">
+            <h3><a href={`/platforms/${alt.slug}/`}>{alt.name}</a></h3>
+            <p class="obs-body" style="font-size:13.5px;">{alt.whyCheaper}</p>
+            <div class="obs-alt-links">
+              <a href={`/api/go?p=${alt.slug}`} rel="sponsored nofollow noopener" target="_blank" class="obs-inline-link">
+                Try {alt.name} ↗
+              </a>
+              {alt.compareSlug ? (
+                <a href={`/compare/${alt.compareSlug}/`} class="obs-inline-muted">Read Comparison →</a>
+              ) : (
+                <a href={`/platforms/${alt.slug}/`} class="obs-inline-muted">Full Audit →</a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="obs-panel">
+      <h2>{platform.name} Pricing FAQs</h2>
+      <div class="obs-faq-list">
+        {platform.faqs.map((f) => (
+          <details class="obs-faq" open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="obs-panel">
+      <h2>Related Tiers, Playbooks & Other ESP Audits</h2>
+      <div class="obs-link-grid">
+        <div>
+          <h3>Subscriber Tier Audits</h3>
+          <ul class="obs-compact-links">
+            {platform.relatedTiers.map((t) => (
+              <li><a href={`/tiers/${t.slug}/`}>{t.label}</a></li>
+            ))}
+            <li><a href="/compare/">All 10 Head-to-Head Comparisons</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Cost & Migration Playbooks</h3>
+          <ul class="obs-compact-links">
+            {platform.relatedPlaybooks.map((p) => (
+              <li><a href={`/playbooks/${p.slug}/`}>{p.label}</a></li>
+            ))}
+            <li><a href="/substack-calculator/">Substack 10% Break-Even Tool</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Other Audited Platforms</h3>
+          <ul class="obs-compact-links">
+            {otherPlatforms.slice(0, 5).map((op) => (
+              <li><a href={`/platforms/${op.slug}/`}>{op.name} 2026 Audit</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .obs-shell { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; color: var(--text-primary, #f7f8f8); overflow-x: clip; }
+  .obs-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-muted, #8a8f98); margin-bottom: 18px; }
+  .obs-crumb a { color: var(--text-secondary, #b8bdc7); text-decoration: none; }
+  .obs-hero { margin-bottom: 24px; }
+  .obs-kicker { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-bright, #818cf8); margin-bottom: 10px; }
+  h1 { font-size: clamp(1.65rem, 3.5vw, 2.35rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 14px; }
+  h2 { font-size: 1.18rem; font-weight: 650; margin-bottom: 12px; }
+  h3 { font-size: 0.98rem; font-weight: 600; margin-bottom: 8px; }
+  h3 a { color: var(--text-primary, #f7f8f8); text-decoration: none; }
+  .obs-proof { padding: 14px 16px; border-radius: 10px; background: var(--accent-soft, rgba(129, 140, 248, 0.08)); border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.28)); font-size: 14.5px; line-height: 1.65; margin-bottom: 14px; color: var(--text-primary, #f7f8f8); }
+  .obs-lead, .obs-body { font-size: 14.5px; line-height: 1.7; color: var(--text-secondary, #b8bdc7); }
+  .obs-sub { font-size: 13px; color: var(--text-muted, #8a8f98); margin-bottom: 14px; }
+  .obs-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .obs-btn-primary { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 8px; background: var(--accent, #5e6ad2); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.45)); }
+  .obs-btn-emerald { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 8px; background: var(--emerald-soft, rgba(110, 231, 183, 0.12)); color: var(--emerald, #6ee7b7); font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--emerald-border, rgba(110, 231, 183, 0.32)); }
+  .obs-btn-ghost { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 8px; background: var(--bg-elevated, rgba(255, 255, 255, 0.03)); color: var(--text-primary, #f7f8f8); font-size: 13px; font-weight: 500; text-decoration: none; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.1)); }
+  .obs-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .obs-kpi { background: var(--bg-elevated, rgba(255, 255, 255, 0.025)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.08)); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 5px; }
+  .obs-kpi-label { font-size: 11.5px; color: var(--text-muted, #8a8f98); }
+  .obs-kpi-val { font-size: 0.98rem; font-weight: 650; line-height: 1.35; }
+  .obs-panel { background: var(--bg-panel, rgba(13, 15, 18, 0.86)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.085)); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .warn-panel { border-color: var(--amber-border, rgba(229, 169, 76, 0.3)); }
+  .skip-panel { border-color: var(--danger-border, rgba(248, 113, 113, 0.28)); }
+  .obs-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 20px; }
+  .obs-two-col .obs-panel { margin-bottom: 0; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); border-radius: 10px; }
+  .obs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 780px; }
+  .obs-table th, .obs-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); white-space: nowrap; }
+  .obs-table td.wrap-cell { white-space: normal; min-width: 220px; color: var(--text-secondary, #b8bdc7); }
+  .obs-table th { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted, #8a8f98); background: var(--bg-recess, rgba(255, 255, 255, 0.025)); }
+  .obs-alt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .obs-alt-card { background: var(--bg-elevated, rgba(255, 255, 255, 0.024)); border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.08)); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .obs-alt-links { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding-top: 10px; border-top: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06)); }
+  .obs-inline-link { color: var(--accent-bright, #818cf8); font-weight: 600; text-decoration: none; }
+  .obs-inline-link:hover { text-decoration: underline; }
+  .obs-inline-muted { color: var(--text-muted, #8a8f98); text-decoration: none; font-size: 12.5px; }
+  .mono { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; }
+  .strong { font-weight: 600; }
+  .emerald { color: var(--emerald, #6ee7b7); }
+  .formula-block { margin: 12px 0; padding: 14px 16px; border-radius: 10px; background: var(--bg-code, #0b0d12); border: 1px solid var(--accent-hairline, rgba(129, 140, 248, 0.24)); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; line-height: 1.65; color: var(--ink-code, #d6dcff); overflow-x: auto; white-space: pre; }
+  .obs-list { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary, #b8bdc7); }
+  .obs-faq-list { display: flex; flex-direction: column; gap: 10px; }
+  .obs-faq { border: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.075)); border-radius: 10px; padding: 14px 16px; background: var(--bg-elevated, rgba(255, 255, 255, 0.018)); }
+  .obs-faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .obs-faq p { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--text-secondary, #b8bdc7); }
+  .obs-link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .obs-compact-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; }
+  .obs-compact-links a { color: var(--accent-bright, #818cf8); text-decoration: none; }
+  .obs-compact-links a:hover { text-decoration: underline; }
+  @media (max-width: 640px) { .obs-shell { padding: 20px 14px 48px; } .obs-panel { padding: 16px; } }
+</style>

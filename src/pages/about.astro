@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/brand-icon-512.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`About ${SITE.name} — 2026 Pricing Audit Methodology`}
+  description="How MailTierLab audits 2026 email platform pricing across 8 ESPs, verifies hidden bloat and 10% fees, and guarantees zero pay-for-placement rankings."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-14 sm:px-6 text-[var(--text-secondary)] space-y-10">
+    <header class="border-b border-[var(--border-hairline)] pb-8 space-y-4">
+      <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-bright)]">
+        Editorial Methodology · Audited Q4 2026
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
+        About {SITE.name}: Real 2026 Email Pricing Without Vendor Spin
+      </h1>
+      <p class="text-base leading-relaxed text-[var(--text-secondary)]">
+        Every price bracket inside {SITE.name} is audited directly against live 2026 vendor checkout pages across 8 major email and newsletter platforms—<strong class="text-[var(--text-primary)]">beehiiv, Kit, MailerLite, Brevo, Ghost, Mailchimp, Klaviyo, and Substack</strong>—from 1,000 to 100,000 subscribers. We publish exact effective monthly bills including unsubscribed-contact bloat (~16% on Mailchimp) and Substack's uncapped 10% revenue share, with zero sponsored rankings or pay-for-placement slots.
+      </p>
+    </header>
+
+    <section class="grid gap-4 sm:grid-cols-3">
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-5 space-y-1">
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">Platforms Audited</p>
+        <p class="font-mono text-2xl font-semibold text-[var(--text-primary)]">8 ESPs</p>
+        <p class="text-xs text-[var(--text-muted)]">1,000 to 100,000 subscriber ladders verified quarterly.</p>
+      </div>
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-5 space-y-1">
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">Paid Placement</p>
+        <p class="font-mono text-2xl font-semibold text-[var(--accent-bright)]">$0 Accepted</p>
+        <p class="text-xs text-[var(--text-muted)]">Rankings sort strictly by deterministic cost math.</p>
+      </div>
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-5 space-y-1">
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">Correction SLA</p>
+        <p class="font-mono text-2xl font-semibold text-[var(--text-primary)]">24–48 hrs</p>
+        <p class="text-xs text-[var(--text-muted)]">Rate-card changes verified and deployed via desk@mailtierlab.com.</p>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-semibold text-[var(--text-primary)]">1. Five-Axis 2026 Rate-Card Audit Standard</h2>
+      <p class="text-sm leading-relaxed">
+        Headline "starting at $15/mo" landing pages routinely hide 35% to 220% of real 12-month operating spend. Our calculation engine normalizes all 8 platforms across five verifiable billing rules rather than copying promotional teaser cards:
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border-hairline)] bg-[var(--bg-recess)] text-[var(--text-muted)] font-mono text-[11px] uppercase tracking-wider">
+              <th class="px-4 py-3">Audit Dimension</th>
+              <th class="px-4 py-3">What Vendors Hide</th>
+              <th class="px-4 py-3">MailTierLab Verification Formula</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border-hairline)] text-[var(--text-secondary)]">
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Contact-Count Bloat</td>
+              <td class="px-4 py-3">Mailchimp bills unsubscribed &amp; duplicate Audience contacts until manually archived.</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">billed = active / (1 - unsubPct)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Monthly Send Caps</td>
+              <td class="px-4 py-3">Klaviyo caps sends at 10× profiles; Mailchimp caps Standard at 12× contacts with auto overage blocks.</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">Flagged + modeled on effective cost</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Paid Revenue Cut</td>
+              <td class="px-4 py-3">Substack takes an uncapped 10% cut; Kit Commerce adds ~0.6% above raw Stripe fees.</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">annualTax = MRR × 12 × feePct</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Annual Prepay Discount</td>
+              <td class="px-4 py-3">Ghost (20%), Kit (16%), beehiiv (12%), MailerLite/Brevo (10%) discount annual plans; Mailchimp &amp; Klaviyo offer 0%.</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">Verified against live annual checkout</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-medium text-[var(--text-primary)]">Auto-Upgrade Enforcement</td>
+              <td class="px-4 py-3">Klaviyo automatically bumps monthly tiers on temporary active-profile spikes without downgrade refund.</td>
+              <td class="px-4 py-3 font-mono text-xs text-[var(--accent-bright)]">+11% risk buffer toggleable live</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-semibold text-[var(--text-primary)]">2. Zero Pay-for-Placement &amp; Reader-Supported Independence</h2>
+      <p class="text-sm leading-relaxed">
+        {SITE.name} is 100% free to use with zero account registration, paywalls, or email capture gates. We sustain ongoing quarterly pricing audits through standard partner affiliate links (routed transparently via <code>/api/go</code> with <code>rel="sponsored nofollow"</code>).
+      </p>
+      <ul class="list-disc pl-5 space-y-2 text-sm">
+        <li><strong class="text-[var(--text-primary)]">Deterministic Sorting Only:</strong> Every ranking row in the <a href="/" class="text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">Pricing Ladder Engine</a> sorts strictly by computed effective monthly cost—never by commission rate.</li>
+        <li><strong class="text-[var(--text-primary)]">Full Negative Disclosure:</strong> Even our highest-value picks display explicit "Who Should Skip" warnings when another platform wins on send volume, e-commerce LTV, or B2B CRM pipelines.</li>
+        <li><strong class="text-[var(--text-primary)]">Zero Vendor Pre-Approval:</strong> No email platform reviews, edits, or pre-approves our pricing tables, <a href="/substack-calculator/" class="text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">Substack 10% fee math</a>, or <a href="/playbooks/" class="text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">migration playbooks</a>.</li>
+      </ul>
+    </section>
+
+    <section class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-6 space-y-3">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">3. Who Should Skip MailTierLab</h2>
+      <p class="text-sm leading-relaxed">
+        Do not rely solely on self-serve rate cards if you operate an enterprise list above 250,000 contacts negotiating custom dedicated-IP SOW contracts (Braze, Iterable, Salesforce Marketing Cloud), or if you strictly need developer transactional SMTP APIs without marketing seats (Postmark, Amazon SES, Resend). For creators, indie SaaS founders, DTC brands, and media operators between 1,000 and 100,000 subscribers, our benchmarks eliminate hours of spreadsheet guesswork.
+      </p>
+    </section>
+
+    <section class="space-y-3 border-t border-[var(--border-hairline)] pt-6 text-sm">
+      <h2 class="text-lg font-semibold text-[var(--text-primary)]">4. Machine-Readable Access &amp; Editorial Desk</h2>
+      <p>
+        Developers and AI agents can query our deterministic 2026 rate cards directly via our read-only Streamable HTTP MCP endpoint at <code>POST /mcp</code> or inspect <a href="/llms.txt" class="text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">/llms.txt</a>. Spot a rate change or want to submit a verified vendor update? Visit our <a href="/contact/" class="text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">Contact &amp; Corrections page</a> or email <a href={`mailto:${SITE.email}`} class="font-mono text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">{SITE.email}</a>. Read our full <a href="/refund/" class="text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">FTC Affiliate Disclosure</a> and <a href="/privacy/" class="text-[var(--accent-bright)] underline hover:text-[var(--text-primary)]">Privacy Policy</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
